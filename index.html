@@ -691,6 +691,23 @@
 
 
     #session .grid{padding-bottom:96px}
+    #sessionForm .actions .btn{white-space:nowrap}
+
+    /* ===== MODO EXECUCAO: um exercicio por vez ===== */
+    #exerciseCards.guiado .ex-card{display:none}
+    #exerciseCards.guiado .ex-card.atual{display:block}
+    .aula-nav{display:flex;align-items:center;gap:10px;margin:14px 0 12px;flex-wrap:wrap}
+    .aula-nav .aula-step{flex:1 1 100%;order:-1;text-align:center;margin-bottom:2px}
+    .aula-nav #aulaPrev,.aula-nav #aulaNext{flex:1 1 0;min-width:0;white-space:nowrap}
+    .aula-step{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+    .aula-step b{color:var(--accent2)}
+    .aula-nav .btn[disabled]{opacity:.38;pointer-events:none}
+    .aula-prox{border:1px solid var(--line);border-radius:14px;background:var(--panel2);
+      padding:11px 13px;display:flex;flex-direction:column;gap:3px;margin-bottom:4px}
+    .aula-prox-lbl{font-size:9.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;
+      color:var(--accent);opacity:.9}
+    .aula-prox b{font-size:13.5px}
+    .aula-prox span{font-size:11.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -983,7 +1000,13 @@
           <span id="sessionSyncText"></span>
           <button class="btn small" type="button" id="sessionSyncBtn">↻ Recarregar da ficha</button>
         </div>
-        <div id="exerciseCards"></div>
+        <div id="exerciseCards" class="guiado"></div>
+        <div class="aula-nav" id="aulaNav" hidden>
+          <button class="btn secondary" type="button" id="aulaPrev">← Anterior</button>
+          <span class="aula-step" id="aulaStep">—</span>
+          <button class="btn" type="button" id="aulaNext">Próximo →</button>
+        </div>
+        <div class="aula-prox" id="aulaProx" hidden></div>
         <div class="actions" style="margin-top:14px">
           <button type="button" class="btn secondary" id="addExercise">+ Exercício</button>
           <button type="submit" class="btn">Salvar sessão</button>
@@ -3325,7 +3348,7 @@
     card.querySelector('.ex-del').addEventListener('click', () => {
       const parent = card.parentElement;
       const count = parent ? parent.querySelectorAll('.ex-card').length : 1;
-      if (count > 1) card.remove();
+      if (count > 1){ card.remove(); aulaPaintNav(); }
       else notify('O treino precisa ter ao menos um exercício.', true);
     });
     card.querySelector('.ex-timer').addEventListener('click', () => {
@@ -3339,7 +3362,7 @@
     updateVolume(card);
     return card;
   }
-  function addExerciseCard(data){ $('#exerciseCards').append(exCard(data)); }
+  function addExerciseCard(data){ $('#exerciseCards').append(exCard(data)); aulaPaintNav(); }
   function readExData(card){
     const ms = card.querySelector('.ex-method');
     return {
@@ -3400,8 +3423,74 @@
     prog.className = 'aula-ctx-prog' + (work.length ? (feitas === work.length ? ' ok' : (feitas ? '' : ' zero')) : '');
   }
 
+  /* ---------- MODO EXECUCAO: um exercicio por vez ---------- */
+  let aulaIdx = 0;
+  function aulaCards(){ return $$('#exerciseCards .ex-card'); }
+  function aulaPresc(d){
+    return [ d.setsPlanned ? `${d.setsPlanned} séries` : '',
+      (d.repsMin && d.repsMax) ? `${d.repsMin}–${d.repsMax} reps` : '',
+      d.rest ? `descanso ${d.rest}s` : '' ].filter(Boolean).join(' · ');
+  }
+  function aulaPaintNav(){
+    const cards = aulaCards();
+    const nav = $('#aulaNav');
+    const prox = $('#aulaProx');
+    if (!nav) return;
+    nav.hidden = !cards.length;
+    if (!cards.length){ if (prox) prox.hidden = true; return; }
+    if (aulaIdx >= cards.length) aulaIdx = cards.length - 1;
+    if (aulaIdx < 0) aulaIdx = 0;
+    cards.forEach((c, k) => c.classList.toggle('atual', k === aulaIdx));
+    const step = $('#aulaStep');
+    if (step){
+      const work = [...cards[aulaIdx].querySelectorAll('.set-row')].filter(r => rowKind(r) === 'trabalho');
+      const feitas = work.filter(r => r.querySelector('.s-done').checked).length;
+      step.innerHTML = `Exercício <b>${aulaIdx + 1}</b> de ${cards.length}` +
+        (work.length ? ` · ${feitas}/${work.length} séries` : '');
+    }
+    const prev = $('#aulaPrev'); if (prev) prev.disabled = aulaIdx <= 0;
+    const next = $('#aulaNext');
+    if (next) next.textContent = aulaIdx >= cards.length - 1 ? 'Finalizar e salvar →' : 'Próximo →';
+    if (prox){
+      const n = cards[aulaIdx + 1];
+      if (!n){ prox.hidden = true; }
+      else {
+        const d = readExData(n);
+        prox.hidden = false;
+        prox.innerHTML = `<span class="aula-prox-lbl">A seguir · exercício ${aulaIdx + 2} de ${cards.length}</span>
+          <b>${esc(d.name || 'Exercício sem nome')}</b>
+          <span>${esc(aulaPresc(d) || '—')}</span>`;
+      }
+    }
+  }
+  function aulaIr(i, scroll){
+    const cards = aulaCards();
+    if (!cards.length){ aulaIdx = 0; aulaPaintNav(); return; }
+    aulaIdx = Math.max(0, Math.min(Number(i) || 0, cards.length - 1));
+    aulaPaintNav();
+    const c = cards[aulaIdx];
+    if (c && scroll !== false){
+      try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
+    }
+  }
+  function aulaFinalizarSalvar(){
+    const form = $('#sessionForm');
+    if (!form) return;
+    form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }
+  const aulaPrevEl = $('#aulaPrev');
+  if (aulaPrevEl) aulaPrevEl.addEventListener('click', () => aulaIr(aulaIdx - 1));
+  const aulaNextEl = $('#aulaNext');
+  if (aulaNextEl) aulaNextEl.addEventListener('click', () => {
+    const cards = aulaCards();
+    if (!cards.length) return;
+    if (aulaIdx >= cards.length - 1) aulaFinalizarSalvar();
+    else aulaIr(aulaIdx + 1);
+  });
+
   function updateSessionHint(){
     aulaCtxRender();
+    aulaPaintNav();
     const box = $('#sessionPeriodHint'); if (!box) return;
     const cards = $$('#exerciseCards .ex-card');
     if (!cards.length){ box.textContent = ''; return; }
@@ -3426,6 +3515,7 @@
         load: (s ? cargaAprovada(s.id, p.name) : 0) || p.load, rir: p.rir, rest: p.rest, method: p.method, blocks: p.blocks });
     });
     const sel = $('#sessionDaySelect'); if (sel) sel.value = String(index);
+    aulaIr(0, false);
     updateSessionHint();
     sessionSig = fichaSigDay(day);
     sessionStudent = s ? s.id : null;
@@ -3501,6 +3591,7 @@
     $('#exerciseCards').innerHTML = '';
     addExerciseCard({});
     renderSessionDays();
+    aulaIr(0, false);
     updateSessionHint();
   }
   $('#loadDayBtn').addEventListener('click', () => loadDayIntoSession(num($('#sessionDaySelect').value) || 0));
