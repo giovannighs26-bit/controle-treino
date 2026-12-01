@@ -77,9 +77,17 @@
       border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
     .half{grid-column:span 6}.third{grid-column:span 4}
     /* ---------- ABA ALUNOS ---------- */
-    .al-list{display:grid;gap:8px;max-height:min(56vh,540px);overflow:auto;padding-right:2px}
-    .al-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;font:inherit;
-      border:1px solid var(--line);border-radius:14px;background:#101813;color:var(--text);padding:10px 12px}
+    .al-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:min(56vh,540px);overflow-y:auto;overflow-x:hidden;padding-right:2px}
+    .al-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0;
+      border:1px solid var(--line);border-radius:14px;background:#101813;color:var(--text);padding:8px 9px 8px 12px}
+    .al-pick{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;cursor:pointer;
+      font:inherit;border:0;background:transparent;color:inherit;padding:0}
+    .al-acts{display:flex;gap:4px;flex:0 0 auto}
+    .al-act{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#16211b;
+      color:var(--muted);cursor:pointer;font-size:14px;line-height:1;display:grid;place-items:center;
+      transition:border-color .12s,color .12s}
+    .al-act:hover{border-color:var(--accent);color:var(--accent)}
+    .al-act.danger:hover{border-color:var(--danger);color:var(--danger)}
     .al-row:hover{border-color:#3d4c3d}
     .al-row.on{border-color:var(--accent);background:#16211a}
     .al-av{flex:0 0 38px;height:38px;border-radius:999px;display:grid;place-items:center;font-weight:900;
@@ -3928,9 +3936,11 @@
     $('#studentCard').innerHTML = s
       ? `<div class="item"><div><div class="item-title">${esc(s.name)}</div>
           <div class="item-meta">${esc(s.goal || '—')} · ${esc(s.level || '—')}</div></div>
-          <button class="btn secondary small" id="editCurrent">Editar</button></div>`
+          <span class="actions"><button class="btn secondary small" id="editCurrent">Editar</button>
+          <button class="btn secondary small" id="delCurrent">Excluir</button></span></div>`
       : 'Nenhum aluno selecionado.';
     const ec = $('#editCurrent'); if (ec) ec.addEventListener('click', () => openStudent(s));
+    const dc = $('#delCurrent'); if (dc) dc.addEventListener('click', () => alExcluir(s.id));
 
     $('#activeFichaCard').className = (plan && plan.days.length) ? '' : 'empty';
     $('#activeFichaCard').innerHTML = (plan && plan.days.length)
@@ -5286,11 +5296,16 @@ ${corpo}
       const ss = state.sessions.filter(x => x.studentId === s.id);
       const ult = ss.map(x => String(x.date || '')).sort().pop() || '';
       const on = !!(atual && atual.id === s.id);
-      return `<button class="al-row${on ? ' on' : ''}" type="button" data-al="${esc(s.id)}" aria-pressed="${on}">
-        <span class="al-av">${esc(alIniciais(s.name))}</span>
-        <span class="al-nome"><b>${esc(s.name)}</b><small>${nT ? nT + ' treino(s)' : 'sem ficha'} · ${ss.length} sessão(ões)${ult ? ' · último ' + dateFmt(ult) : ''}</small></span>
-        <span class="al-tag">${esc(s.level || '')}</span>
-      </button>`;
+      return `<div class="al-row${on ? ' on' : ''}">
+        <button class="al-pick" type="button" data-al="${esc(s.id)}" aria-pressed="${on}">
+          <span class="al-av">${esc(alIniciais(s.name))}</span>
+          <span class="al-nome"><b>${esc(s.name)}</b><small>${esc(s.level || '—')} · ${nT ? nT + ' treino(s)' : 'sem ficha'} · ${ss.length} sessão(ões)${ult ? ' · último ' + dateFmt(ult) : ''}</small></span>
+        </button>
+        <div class="al-acts">
+          <button class="al-act" type="button" data-al-edit="${esc(s.id)}" title="Editar ${esc(s.name)}" aria-label="Editar ${esc(s.name)}">✎</button>
+          <button class="al-act danger" type="button" data-al-del="${esc(s.id)}" title="Excluir ${esc(s.name)}" aria-label="Excluir ${esc(s.name)}">🗑</button>
+        </div>
+      </div>`;
     }).join('');
   }
   function alRenderFinanceiro(){
@@ -5419,12 +5434,44 @@ ${corpo}
     const box = $('#alLista');
     if (box && !box.dataset.wired){ box.dataset.wired = '1';
       box.addEventListener('click', e => {
+        const del = e.target.closest('[data-al-del]');
+        if (del){ alExcluir(del.dataset.alDel); return; }
+        const ed = e.target.closest('[data-al-edit]');
+        if (ed){ openStudent(state.students.find(x => x.id === ed.dataset.alEdit) || null); return; }
         const b = e.target.closest('[data-al]'); if (!b) return;
         const sel = $('#activeStudent');
         if (sel && [...sel.options].some(o => o.value === b.dataset.al)){ sel.value = b.dataset.al; sel.dispatchEvent(new Event('change')); }
         else { state.activeStudentId = b.dataset.al; save(); }
       });
     }
+  }
+  function alExcluir(id){
+    const s = state.students.find(x => x.id === id);
+    if (!s) return;
+    const n = state.sessions.filter(x => x.studentId === id).length;
+    const extra = [];
+    if (n) extra.push(`${n} treino(s) registrado(s)`);
+    if (plansOf(id) && plansOf(id).days && plansOf(id).days.length) extra.push('a ficha de treino');
+    if ((state.assessments || []).some(x => x.studentId === id)) extra.push('as avaliações físicas');
+    if (state.finance && state.finance.students && state.finance.students[id]) extra.push('o financeiro');
+    const msg = `Excluir ${s.name}?` + (extra.length ? `\n\nVai junto: ${extra.join(', ')}.` : '') + '\n\nNao tem como desfazer.';
+    if (!confirm(msg)) return;
+    state.students = state.students.filter(x => x.id !== id);
+    state.sessions = state.sessions.filter(x => x.studentId !== id);
+    state.assessments = (state.assessments || []).filter(x => x.studentId !== id);
+    if (state.plans) delete state.plans[id];
+    if (state.periodizations) delete state.periodizations[id];
+    if (state.checkins) delete state.checkins[id];
+    if (state.aprovacoes) delete state.aprovacoes[id];
+    if (state.finance && state.finance.students) delete state.finance.students[id];
+    if (state.group && Array.isArray(state.group.slots))
+      state.group.slots.forEach(sl => { if (sl && sl.studentId === id){ sl.studentId = ''; sl.exercises = []; sl.dayTitle = ''; } });
+    if (state.aula && state.aula.studentId === id) state.aula = null;
+    if (state.activeStudentId === id) state.activeStudentId = state.students[0] ? state.students[0].id : null;
+    save();
+    try { aulaPaint(); } catch(e){}
+    renderAll();
+    notify(`${s.name} excluído.`);
   }
 
   /* ---------- ALERTAS DA VISÃO GERAL ---------- */
