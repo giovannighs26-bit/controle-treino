@@ -566,7 +566,7 @@
     .fin-leg-row i{width:10px;height:10px;border-radius:99px}
     .fin-leg-row em{font-style:normal;color:var(--muted);font-size:11px;min-width:38px;text-align:right}
 
-    /* ---------- ALERTAS DA VISÃO GERAL ---------- */
+  /* ---------- ALERTAS DA VISÃO GERAL ---------- */
 /* ---------- MODO ALUNO ---------- */
 .modo-aluno #app,.modo-aluno #loginScreen,.modo-aluno .timer-bar,.modo-aluno .toast,.modo-aluno .aluno-fab,.modo-aluno #alunoPickModal{display:none!important}
 .modo-aluno body{background:#0a0f0c}
@@ -708,6 +708,12 @@
       color:var(--accent);opacity:.9}
     .aula-prox b{font-size:13.5px}
     .aula-prox span{font-size:11.5px;color:var(--muted)}
+
+    /* ===== JUNTAR ALUNOS ===== */
+    .mg-prev{border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+      padding:11px 13px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+    .mg-prev b{color:var(--text)}
+    .mg-prev .mg-warn{color:var(--accent2);font-weight:700}
 </style>
 </head>
 <body>
@@ -806,6 +812,7 @@
         <h2 style="margin:0">Alunos <span class="badge" id="alCount"></span></h2>
         <div class="actions">
           <input class="fin-input" id="alBusca" type="search" placeholder="Buscar aluno…" style="width:190px">
+          <button class="btn secondary" id="alFundirBtn" type="button">⇄ Juntar alunos</button>
           <button class="btn" id="alNovoBtn" type="button">+ Aluno</button>
         </div>
       </div>
@@ -1503,6 +1510,37 @@
 </main>
 
 <!-- ================= MODAIS ================= -->
+<div class="modal" id="mergeModal"><div class="modal-box">
+  <div class="modal-head"><h2>Juntar alunos</h2><button class="close" type="button" data-close>&times;</button></div>
+  <p class="hint" style="margin:0 0 12px">Serve para alunos que treinam juntos e você registra como um só.
+    Os treinos, fichas, avaliações e o financeiro do aluno juntado passam para o principal — e o juntado é excluído.</p>
+  <div class="form">
+    <div class="field span6"><label>Fica com (principal)</label><select id="mgPrincipal"></select></div>
+    <div class="field span6"><label>Junta este nele</label><select id="mgOutro"></select></div>
+    <div class="field span12"><label>Como tratar os treinos na mesma data</label>
+      <select id="mgModo">
+        <option value="unir">Unir em uma sessão só (recomendado para quem treina junto)</option>
+        <option value="manter">Manter as duas sessões separadas</option>
+      </select></div>
+    <div class="field span6"><label>Ficha de treino</label>
+      <select id="mgFicha">
+        <option value="auto">Automático (usa a que tiver treinos)</option>
+        <option value="principal">Manter a do principal</option>
+        <option value="outro">Usar a do aluno juntado</option>
+      </select></div>
+    <div class="field span6"><label>Financeiro</label>
+      <select id="mgFin">
+        <option value="auto">Automático</option>
+        <option value="principal">Manter o do principal</option>
+        <option value="outro">Usar o do aluno juntado</option>
+      </select></div>
+    <div class="field span12"><div class="mg-prev" id="mgPrev">Escolha os dois alunos para ver o que será juntado.</div></div>
+    <div class="field span12 actions">
+      <button class="btn" type="button" id="mgGo">Juntar e excluir o duplicado</button>
+      <button class="btn ghost" type="button" data-close>Cancelar</button>
+    </div>
+  </div>
+</div></div>
 <div class="modal" id="studentModal"><div class="modal-box">
   <div class="modal-head"><h2 id="studentModalTitle">Cadastrar aluno</h2><button class="close" type="button" data-close>&times;</button></div>
   <form id="studentForm" class="form">
@@ -5464,6 +5502,156 @@ ${corpo}
     renderAll();
     notify(`${s.name} excluído.`);
   }
+
+  /* ---------- JUNTAR ALUNOS (quem treina junto vira um registro so) ---------- */
+  function mgFill(){
+    const a = $('#mgPrincipal'), b = $('#mgOutro');
+    if (!a || !b) return;
+    const lista = state.students.slice().sort((x, y) => String(x.name).localeCompare(String(y.name)));
+    const opts = lista.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    const pa = a.value, pb = b.value;
+    a.innerHTML = opts; b.innerHTML = opts;
+    if (pa && lista.some(s => s.id === pa)) a.value = pa;
+    if (pb && lista.some(s => s.id === pb)) b.value = pb;
+    if (b.value === a.value) b.value = (lista.find(s => s.id !== a.value) || {}).id || '';
+    mgPreview();
+  }
+  function mgStats(id){
+    const ss = state.sessions.filter(x => x.studentId === id);
+    const plan = plansOf(id);
+    return {
+      id,
+      nome: (state.students.find(s => s.id === id) || {}).name || '—',
+      sessoes: ss.length,
+      series: ss.reduce((n, x) => n + (x.exercises || []).reduce((m, e) => m + (e.sets || []).filter(v => v.done).length, 0), 0),
+      dias: new Set(ss.map(x => String(x.date))).size,
+      fichas: plan && plan.days ? plan.days.length : 0,
+      avals: (state.assessments || []).filter(x => x.studentId === id).length,
+      fin: !!(state.finance && state.finance.students && state.finance.students[id])
+    };
+  }
+  function mgPreview(){
+    const box = $('#mgPrev'); if (!box) return;
+    const p = ($('#mgPrincipal') || {}).value, o = ($('#mgOutro') || {}).value;
+    if (!p || !o){ box.textContent = 'Escolha os dois alunos para ver o que será juntado.'; return; }
+    if (p === o){ box.innerHTML = '<span class="mg-warn">Escolha dois alunos diferentes.</span>'; return; }
+    const A = mgStats(p), B = mgStats(o);
+    const datasB = new Set(state.sessions.filter(x => x.studentId === o).map(x => String(x.date)));
+    const comuns = [...new Set(state.sessions.filter(x => x.studentId === p).map(x => String(x.date)))].filter(d => datasB.has(d)).length;
+    const modo = ($('#mgModo') || {}).value || 'unir';
+    box.innerHTML = `
+      <div><b>${esc(A.nome)}</b> (fica): ${A.sessoes} sessão(ões) · ${A.dias} dia(s) · ${A.fichas} treino(s) na ficha · ${A.avals} avaliação(ões)${A.fin ? ' · financeiro' : ''}</div>
+      <div><b>${esc(B.nome)}</b> (entra e é excluído): ${B.sessoes} sessão(ões) · ${B.dias} dia(s) · ${B.fichas} treino(s) na ficha · ${B.avals} avaliação(ões)${B.fin ? ' · financeiro' : ''}</div>
+      <div style="margin-top:6px">Resultado: <b>${A.sessoes + B.sessoes - (modo === 'unir' ? comuns : 0)} sessão(ões)</b>,
+      ${A.series + B.series} série(s) registradas${comuns ? ` · <span class="mg-warn">${comuns} dia(s) em comum — ${modo === 'unir' ? 'serão unidos em uma sessão só' : 'ficarão como duas sessões'}</span>` : ''}.</div>`;
+  }
+  function mgAbrir(){
+    if (state.students.length < 2) return notify('É preciso ter ao menos dois alunos.', true);
+    const m = $('#mergeModal'); if (!m) return;
+    mgFill();
+    m.classList.add('open');
+  }
+  function mgFundir(){
+    const pid = ($('#mgPrincipal') || {}).value, oid = ($('#mgOutro') || {}).value;
+    if (!pid || !oid) return notify('Escolha os dois alunos.', true);
+    if (pid === oid) return notify('Escolha dois alunos diferentes.', true);
+    const P = state.students.find(s => s.id === pid), O = state.students.find(s => s.id === oid);
+    if (!P || !O) return;
+    const modo = ($('#mgModo') || {}).value || 'unir';
+    const fichaOpt = ($('#mgFicha') || {}).value || 'auto';
+    const finOpt = ($('#mgFin') || {}).value || 'auto';
+    const A = mgStats(pid), B = mgStats(oid);
+    if (!confirm(`Juntar ${O.name} em ${P.name}?\n\nVão ${B.sessoes} sessão(ões) e ${B.series} série(s) do ${O.name}. Ele será excluído depois.`)) return;
+
+    /* 1. sessoes */
+    const minhas = state.sessions.filter(x => x.studentId === pid);
+    const delas = state.sessions.filter(x => x.studentId === oid);
+    if (modo === 'manter'){
+      delas.forEach(x => { x.studentId = pid; });
+    } else {
+      const porData = {};
+      minhas.forEach(x => { const d = String(x.date); (porData[d] = porData[d] || []).push(x); });
+      const juntadas = new Set();
+      delas.forEach(x => {
+        const d = String(x.date);
+        const alvo = (porData[d] || [])[0];
+        if (!alvo){ x.studentId = pid; (porData[d] = porData[d] || []).push(x); return; }
+        /* mesma data: um registro so, sem repetir exercicio */
+        x.exercises = x.exercises || [];
+        alvo.exercises = alvo.exercises || [];
+        x.exercises.forEach(e => {
+          const k = exKey(e.name);
+          const ja = alvo.exercises.find(y => exKey(y.name) === k);
+          const temFeita = ex => (ex.sets || []).some(s => s.done);
+          if (!ja) alvo.exercises.push(e);
+          else if (!temFeita(ja) && temFeita(e)) alvo.exercises[alvo.exercises.indexOf(ja)] = e;
+        });
+        if (num(x.duration) > num(alvo.duration)) alvo.duration = x.duration;
+        if (!alvo.name && x.name) alvo.name = x.name;
+        juntadas.add(x.id);
+      });
+      state.sessions = state.sessions.filter(x => !juntadas.has(x.id));
+    }
+    state.sessions = state.sessions.filter(x => x.studentId !== oid || x.studentId === pid);
+
+    /* 2. ficha */
+    const planP = state.plans[pid], planO = state.plans[oid];
+    const temP = planP && planP.days && planP.days.length, temO = planO && planO.days && planO.days.length;
+    if (fichaOpt === 'outro'){ if (planO) state.plans[pid] = JSON.parse(JSON.stringify(planO)); }
+    else if (fichaOpt === 'auto'){ if (!temP && temO) state.plans[pid] = JSON.parse(JSON.stringify(planO)); }
+    delete state.plans[oid];
+
+    /* 3. avaliacoes / periodizacao / checkins / aprovacoes */
+    (state.assessments || []).forEach(x => { if (x.studentId === oid) x.studentId = pid; });
+    if (state.periodizations && state.periodizations[oid]){
+      if (!state.periodizations[pid]) state.periodizations[pid] = state.periodizations[oid];
+      delete state.periodizations[oid];
+    }
+    if (state.checkins && state.checkins[oid]){
+      state.checkins[pid] = Object.assign({}, state.checkins[oid], state.checkins[pid] || {});
+      delete state.checkins[oid];
+    }
+    if (state.aprovacoes && state.aprovacoes[oid]){
+      state.aprovacoes[pid] = Object.assign({}, state.aprovacoes[oid], state.aprovacoes[pid] || {});
+      delete state.aprovacoes[oid];
+    }
+
+    /* 4. financeiro */
+    if (state.finance && state.finance.students){
+      const fin = state.finance.students;
+      if (finOpt === 'outro'){ if (fin[oid]) fin[pid] = fin[oid]; }
+      else if (finOpt === 'auto'){ if (!fin[pid] && fin[oid]) fin[pid] = fin[oid]; }
+      delete fin[oid];
+    }
+
+    /* 5. treino em grupo */
+    if (state.group && Array.isArray(state.group.slots))
+      state.group.slots.forEach(sl => { if (sl && sl.studentId === oid) sl.studentId = pid; });
+
+    /* 6. remove o duplicado */
+    state.students = state.students.filter(s => s.id !== oid);
+    if (state.activeStudentId === oid) state.activeStudentId = pid;
+
+    save();
+    $('#mergeModal').classList.remove('open');
+    renderAll();
+    notify(`${O.name} foi juntado em ${P.name}.`);
+  }
+  const alFundirBtn = $('#alFundirBtn');
+  if (alFundirBtn) alFundirBtn.addEventListener('click', mgAbrir);
+  ['#mgPrincipal','#mgOutro','#mgModo','#mgFicha','#mgFin'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.addEventListener('change', () => {
+      const a = $('#mgPrincipal'), b = $('#mgOutro');
+      if (a && b && a.value === b.value && sel !== '#mgModo'){
+        const outro = state.students.find(s => s.id !== a.value);
+        if (outro) b.value = outro.id;
+      }
+      mgPreview();
+    });
+  });
+  const mgGo = $('#mgGo');
+  if (mgGo) mgGo.addEventListener('click', mgFundir);
 
   /* ---------- ALERTAS DA VISÃO GERAL ---------- */
   function dashDias(a, b){ return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
