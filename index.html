@@ -100,7 +100,7 @@
     label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
     .form{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
     .span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}
-    .span3{grid-column:span 3}.span2{grid-column:span 2}
+    .span3{grid-column:span 3}.span2{grid-column:span 2}.span7{grid-column:span 7}
     input,select,textarea{width:100%;border:1px solid var(--line);border-radius:11px;background:#0d1511;color:var(--text);padding:10px 11px;outline:none}
     input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #d8a93d1c}
     textarea{resize:vertical;min-height:70px}
@@ -312,14 +312,14 @@
     @media(max-width:800px){
       .top{align-items:stretch;flex-direction:column}.student-picker{justify-content:stretch}
       .half,.third{grid-column:span 12}.summary{grid-template-columns:repeat(2,1fr)}
-      .span8,.span6,.span4,.span3,.span2{grid-column:span 6}
+      .span8,.span7,.span6,.span4,.span3,.span2{grid-column:span 6}
       .exercise-row{grid-template-columns:repeat(2,1fr)}.exercise-row .ex-name,.exercise-row .ex-note{grid-column:span 2}
       .app{padding:12px}.card{padding:14px}
     }
     @media(max-width:480px){
       .student-picker{display:grid;grid-template-columns:1fr 1fr}.student-picker label{grid-column:span 2}
       .student-picker select{grid-column:span 2}
-      .summary{grid-template-columns:1fr 1fr}.span8,.span6,.span4,.span3,.span2{grid-column:span 12}
+      .summary{grid-template-columns:1fr 1fr}.span8,.span7,.span6,.span4,.span3,.span2{grid-column:span 12}
       .actions .btn{flex:1}.metric strong{font-size:18px}
       .exercise-row{grid-template-columns:1fr 1fr}.exercise-row .remove{grid-column:span 2;width:100%}
     }
@@ -714,6 +714,11 @@
       padding:11px 13px;font-size:12.5px;line-height:1.6;color:var(--muted)}
     .mg-prev b{color:var(--text)}
     .mg-prev .mg-warn{color:var(--accent2);font-weight:700}
+
+    /* ===== CALCULO DE CARGAS (aquecimento / reconhecimento / trabalho) ===== */
+    .ex-calc{font-size:11px;color:var(--muted);margin:-2px 0 9px;line-height:1.5}
+    .ex-calc b{color:var(--accent2);font-variant-numeric:tabular-nums}
+    .ex-calc .ex-calc-vazio{opacity:.65}
 </style>
 </head>
 <body>
@@ -3225,13 +3230,23 @@
     row.querySelector('.s-kind').addEventListener('change', e => {
       row.dataset.kind = e.target.value;
       paintSetRow(row);
-      updateVolume(row.closest('.ex-card'));
+      const card = row.closest('.ex-card');
+      const inp = row.querySelector('.s-load');
+      const base = card ? num(card.querySelector('.ex-load').value) : 0;
+      if (base && (!inp.value || inp.dataset.auto === '1')){
+        inp.value = cargaDe(rowKind(row), base);
+        inp.dataset.auto = '1';
+      }
+      if (card) exCalcPaint(card);
+      updateVolume(card);
     });
     const done = row.querySelector('.s-done');
     done.addEventListener('change', () => {
       row.classList.toggle('done', done.checked);
       updateVolume(row.closest('.ex-card'));
     });
+    const loadInp = row.querySelector('.s-load');
+    loadInp.addEventListener('input', () => { loadInp.dataset.manual = '1'; delete loadInp.dataset.auto; });
     const bl = row.querySelector('.s-blocks');
     bl.addEventListener('input', () => {
       const b = parseBlocks(bl.value);
@@ -3245,6 +3260,41 @@
     return row;
   }
   /* Séries iniciais: 1 ativação de aquecimento + 1 reconhecimento de carga + N de trabalho */
+  /* ---------- CALCULO AUTOMATICO DE CARGAS ----------
+     A partir da carga alvo, o app deriva:
+       aquecimento   = 40%   (ativa sem fadiga)
+       reconhecimento= 70%   (ajusta a percepcao de peso)
+       trabalho      = 100%  (a carga alvo)
+     Serie com carga digitada a mao fica "manual" e nao e sobrescrita. */
+  const CARGA_PCT = { aquecimento: 0.4, reconhecimento: 0.7, trabalho: 1 };
+  function cargaDe(kind, base){ return roundHalf(num(base) * (CARGA_PCT[kind] ?? 1)); }
+  function exCalcPaint(card){
+    const box = card && card.querySelector('.ex-calc'); if (!box) return;
+    const base = num(card.querySelector('.ex-load').value);
+    if (!base){
+      box.innerHTML = '<span class="ex-calc-vazio">Preencha a <b>carga alvo</b> e o app calcula aquecimento (40%), reconhecimento (70%) e trabalho (100%).</span>';
+      return;
+    }
+    box.innerHTML = `Aquecimento <b>${fmt(cargaDe('aquecimento', base))} kg</b> · `
+      + `Reconhecimento <b>${fmt(cargaDe('reconhecimento', base))} kg</b> · `
+      + `Trabalho <b>${fmt(base)} kg</b>`;
+  }
+  function aplicarCargaAlvo(card, force){
+    if (!card) return;
+    const base = num(card.querySelector('.ex-load').value);
+    if (!base){ exCalcPaint(card); return; }
+    [...card.querySelectorAll('.set-row')].forEach(r => {
+      const inp = r.querySelector('.s-load'); if (!inp) return;
+      const k = rowKind(r);
+      const manual = inp.dataset.manual === '1';
+      if (manual && !force) return;
+      inp.value = cargaDe(k, base);
+      inp.dataset.auto = '1';
+      if (force) delete inp.dataset.manual;
+    });
+    exCalcPaint(card);
+    updateVolume(card);
+  }
   function makeSets(data){
     data = data || {};
     const planned = Math.max(1, num(data.setsPlanned) || num(data.sets) || 3);
@@ -3321,6 +3371,7 @@
         <div class="field"><label>Descanso (s)</label><input class="ex-rest" type="number" min="0" value="${num(data.rest) || tech.rest}"></div>
         <button class="btn small ex-timer" type="button">⏱ Descanso</button>
       </div>
+      <div class="ex-calc"></div>
       <div class="set-rows"></div>
       <div class="ex-foot">
         <div class="actions">
@@ -3366,22 +3417,22 @@
     });
     card.querySelector('.fill-prep').addEventListener('click', () => {
       const work = [...rows.querySelectorAll('.set-row')].filter(r => rowKind(r) === 'trabalho');
-      const base = work.length ? num(work[0].querySelector('.s-load').value) : num(card.querySelector('.ex-load').value);
-      if (!base) return notify('Informe a carga de trabalho primeiro.', true);
+      const base = num(card.querySelector('.ex-load').value)
+        || (work.length ? num(work[0].querySelector('.s-load').value) : 0);
+      if (!base) return notify('Informe a carga alvo primeiro.', true);
+      if (!num(card.querySelector('.ex-load').value)) card.querySelector('.ex-load').value = base;
       [...rows.querySelectorAll('.set-row')].forEach(r => {
         const k = rowKind(r);
         if (k === 'aquecimento'){
-          r.querySelector('.s-load').value = roundHalf(base*0.4);
           r.querySelector('.s-reps').value = rMax + 4;
           r.querySelector('.s-rir').value = 4;
         } else if (k === 'reconhecimento'){
-          r.querySelector('.s-load').value = roundHalf(base*0.7);
           r.querySelector('.s-reps').value = rMax;
           r.querySelector('.s-rir').value = 3;
         }
       });
-      updateVolume(card);
-      notify('Cargas de aquecimento e reconhecimento preenchidas.');
+      aplicarCargaAlvo(card, true);
+      notify('Cargas calculadas: aquecimento 40%, reconhecimento 70%, trabalho 100%.');
     });
     card.querySelector('.ex-del').addEventListener('click', () => {
       const parent = card.parentElement;
@@ -3394,9 +3445,13 @@
       timerStart(sec);
       notify(`Descanso de ${sec}s iniciado.`);
     });
+    const loadAlvo = card.querySelector('.ex-load');
+    loadAlvo.addEventListener('input', () => aplicarCargaAlvo(card));
+    loadAlvo.addEventListener('change', () => aplicarCargaAlvo(card));
     card.querySelector('.ex-name').addEventListener('change', () => paintLast(card));
     rows.addEventListener('input', () => updateVolume(card));
     paintLast(card);
+    exCalcPaint(card);
     updateVolume(card);
     return card;
   }
