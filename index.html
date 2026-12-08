@@ -719,6 +719,15 @@
     .ex-calc{font-size:11px;color:var(--muted);margin:-2px 0 9px;line-height:1.5}
     .ex-calc b{color:var(--accent2);font-variant-numeric:tabular-nums}
     .ex-calc .ex-calc-vazio{opacity:.65}
+
+    /* ===== AVISO DE FALHA AO SALVAR ===== */
+    .save-warn{position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));z-index:120;
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;
+      background:#3a1c1a;border:1px solid var(--danger);color:#ffd9d4;border-radius:13px;
+      padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.45;box-shadow:0 14px 34px #000a}
+    .save-warn[hidden]{display:none}
+    .save-warn-btn{border:1px solid var(--danger);background:transparent;color:#ffd9d4;
+      border-radius:9px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1416,7 +1425,11 @@
         <label class="btn secondary" style="margin:0">Importar JSON<input type="file" id="importFile" accept="application/json,.json" class="hidden"></label>
       </div>
       <p class="hint" id="storageInfo"></p>
-      <p class="hint" id="photoInfo"></p></article>
+      <p class="hint" id="photoInfo"></p>
+      <p class="hint" id="storageAviso" hidden style="color:var(--accent2)"></p>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn secondary small" id="freeSpaceBtn" type="button">Liberar espaço</button>
+      </div></article>
     <article class="card half"><h2>Limpar histórico de treinos</h2>
       <p class="muted">Apaga os treinos registrados, mantendo alunos, fichas e periodizações.</p>
       <div class="actions">
@@ -1588,6 +1601,10 @@
   </div>
 </div>
 
+<div class="save-warn" id="saveWarn" hidden role="alert">
+  <span id="saveWarnTxt"></span>
+  <button type="button" class="save-warn-btn" id="saveWarnBtn">Exportar backup</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1624,7 +1641,59 @@
     try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && Array.isArray(p.students)) return Object.assign(blank(), p); } catch(e){}
     return blank();
   }
-  function save(){ localStorage.setItem(KEY, JSON.stringify(state)); renderAll(); }
+  /* ---------- GRAVACAO SEGURA ----------
+     Se o aparelho estiver sem espaco, o setItem lanca QuotaExceededError e NADA era salvo
+     (nem avaliacao, nem carga de treino). Aqui a gente libera o que da e avisa quando falha. */
+  const BACKUP_PREFIXO_ANTIGO = 'ghPerformance.avaliacoes.backup.';
+  function backupsAntigosLimpar(manter){
+    manter = Math.max(0, num(manter));
+    let livre = 0;
+    try {
+      const chaves = Object.keys(localStorage).filter(k => k.startsWith(BACKUP_PREFIXO_ANTIGO)).sort();
+      while (chaves.length > manter){
+        const k = chaves.shift();
+        livre += (localStorage.getItem(k) || '').length + k.length;
+        localStorage.removeItem(k);
+      }
+    } catch (e){}
+    return livre;
+  }
+  function usarEspaco(){
+    try {
+      let total = 0;
+      for (const k of Object.keys(localStorage)) total += (localStorage.getItem(k) || '').length + k.length;
+      return total;
+    } catch (e){ return 0; }
+  }
+  function mostrarFalhaSalvar(msg){
+    const box = $('#saveWarn'); if (!box) return;
+    const t = $('#saveWarnTxt'); if (t) t.textContent = msg;
+    box.hidden = false;
+  }
+  function esconderFalhaSalvar(){
+    const box = $('#saveWarn'); if (box) box.hidden = true;
+  }
+  function gravarEstado(){
+    let json;
+    try { json = JSON.stringify(state); }
+    catch (e){ notify('Não foi possível preparar os dados para salvar.', true); return false; }
+    try { localStorage.setItem(KEY, json); esconderFalhaSalvar(); return true; }
+    catch (e){
+      /* 1a tentativa: apaga os backups antigos do estado (peso morto) */
+      const livre = backupsAntigosLimpar(0);
+      try {
+        localStorage.setItem(KEY, json);
+        esconderFalhaSalvar();
+        if (livre > 0) notify('Espaço liberado no aparelho e dados salvos.');
+        return true;
+      } catch (e2){
+        mostrarFalhaSalvar('Não consegui salvar: o aparelho está sem espaço. Exporte o backup e libere espaço antes de continuar.');
+        notify('Sem espaço para salvar.', true);
+        return false;
+      }
+    }
+  }
+  function save(){ const ok = gravarEstado(); renderAll(); return ok; }
   function active(){ return state.students.find(s => s.id === state.activeStudentId) || null; }
   function notify(msg, error){
     const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (error ? ' error' : '');
@@ -2375,6 +2444,7 @@
   }
   function showLogin(){ $('#loginScreen').classList.remove('hidden'); $('#app').classList.add('hidden'); }
   function enterApp(){
+    aliviarEspacoNoBoot();
     $('#loginScreen').classList.add('hidden');
     $('#app').classList.remove('hidden');
     seedIfEmpty();
@@ -2823,9 +2893,10 @@
   }
   function mtStatus(txt){ const st = $('#mtStatus'); if (st) st.textContent = txt; }
   function mtPersist(){
-    localStorage.setItem(KEY, JSON.stringify(state));
-    mtDirty = false;
-    mtStatus('salvo ✓');
+    const ok = gravarEstado();
+    mtDirty = !ok;
+    mtStatus(ok ? 'salvo ✓' : 'não salvou — sem espaço');
+    return ok;
   }
   function mtSave(){
     if (!mtSyncNow()) return;
@@ -2833,6 +2904,19 @@
     mtStatus('alterações não salvas');
     clearTimeout(mtTimer);
     mtTimer = setTimeout(mtPersist, 400);
+  }
+  /* Grava o que ficou no debounce quando a pessoa sai do app ou fecha a tela.
+     Sem isso, a última carga digitada na ficha podia se perder. */
+  let flushed = false;
+  function flushPendentes(){
+    try { if (mtDirty) mtPersist(); } catch (e){}
+    try { grpFlush(); } catch (e){}
+  }
+  if (!flushed){
+    flushed = true;
+    window.addEventListener('pagehide', flushPendentes);
+    window.addEventListener('beforeunload', flushPendentes);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushPendentes(); });
   }
   function mtWrite(){
     clearTimeout(mtTimer);
@@ -3260,6 +3344,19 @@
     return row;
   }
   /* Séries iniciais: 1 ativação de aquecimento + 1 reconhecimento de carga + N de trabalho */
+  /* Carga de referencia para abrir o treino do dia:
+       1) carga aprovada no motor de progressao
+       2) carga que esta na ficha
+       3) ultima carga de trabalho registrada neste exercicio
+     Sem o item 3, a serie abria zerada mesmo com o aluno treinando 60 kg na semana passada. */
+  function cargaReferencia(studentId, nome, daFicha){
+    const aprovada = studentId ? cargaAprovada(studentId, nome) : 0;
+    if (aprovada) return aprovada;
+    if (num(daFicha)) return num(daFicha);
+    const lp = studentId ? lastPerf(studentId, nome) : null;
+    return lp && num(lp.load) ? num(lp.load) : 0;
+  }
+
   /* ---------- CALCULO AUTOMATICO DE CARGAS ----------
      A partir da carga alvo, o app deriva:
        aquecimento   = 40%   (ativa sem fadiga)
@@ -3605,7 +3702,7 @@
     (day.items.length ? day.items : ['']).forEach(it => {
       const p = it ? parseItem(it) : {};
       addExerciseCard({ name: p.name || '', setsPlanned: p.sets, reps: p.reps, repsMin: p.repsMin, repsMax: p.repsMax,
-        load: (s ? cargaAprovada(s.id, p.name) : 0) || p.load, rir: p.rir, rest: p.rest, method: p.method, blocks: p.blocks });
+        load: cargaReferencia(s ? s.id : null, p.name, p.load), rir: p.rir, rest: p.rest, method: p.method, blocks: p.blocks });
     });
     const sel = $('#sessionDaySelect'); if (sel) sel.value = String(index);
     aulaIr(0, false);
@@ -3713,7 +3810,8 @@
     state.sessions.push({id: uid(), studentId: state.activeStudentId, date: $('#sessionDate').value,
       name: $('#sessionName').value.trim(), week: num($('#sessionWeek').value),
       duration: num($('#sessionDuration').value), exercises, createdAt: new Date().toISOString()});
-    save(); clearSession(); notify(`Sessão salva — ${done} série(s) registrada(s).`); showPage('dashboard');
+    if (!save()) return notify('Não deu para salvar: o aparelho está sem espaço. Exporte o backup em Dados e backup.', true);
+    clearSession(); notify(`Sessão salva — ${done} série(s) registrada(s).`); showPage('dashboard');
   });
 
   /* ---------- TREINO EM GRUPO ---------- */
@@ -3839,7 +3937,7 @@
     slot.exercises = (day.items.length ? day.items : ['']).map(it => {
       const p = it ? parseItem(it) : {};
       return {name: p.name || '', setsPlanned: p.sets, reps: p.reps, repsMin: p.repsMin, repsMax: p.repsMax,
-        load: p.load, rir: p.rir, rest: p.rest, method: p.method, blocks: p.blocks, note: '', sets: []};
+        load: cargaReferencia(slot.studentId, p.name, p.load), rir: p.rir, rest: p.rest, method: p.method, blocks: p.blocks, note: '', sets: []};
     });
     return true;
   }
@@ -3907,13 +4005,21 @@
     notify('Rascunho do grupo limpo.');
   }
   let grpTimer = null;
-  function grpScheduleSave(){
-    clearTimeout(grpTimer);
-    grpTimer = setTimeout(() => {
+  let grpPendente = false;
+  function grpFlush(){
+    if (!grpPendente) return;          /* so grava se havia alteracao pendente */
+    try {
+      clearTimeout(grpTimer);
       const g = grpEnsure();
       for (let i = 0; i < g.n; i++) grpReadCol(i);
+      grpPendente = false;
       grpPersist();
-    }, 600);
+    } catch (e){ grpPendente = false; }
+  }
+  function grpScheduleSave(){
+    grpPendente = true;
+    clearTimeout(grpTimer);
+    grpTimer = setTimeout(grpFlush, 600);
   }
   $$('#grpCount [data-n]').forEach(b => b.addEventListener('click', () => {
     const g = grpEnsure();
@@ -5813,6 +5919,17 @@ ${corpo}
       }).catch(() => {});
     }
     $('#storageInfo').textContent = `${state.students.length} aluno(s), ${state.sessions.length} sessão(ões), aproximadamente ${fmt(bytes/1024)} KB.`;
+    const usado = usarEspaco();
+    const pct = Math.min(100, Math.round(usado / (5 * 1024 * 1024) * 100));
+    const antigos = Object.keys(localStorage).filter(k => k.startsWith(BACKUP_PREFIXO_ANTIGO));
+    const aviso = $('#storageAviso');
+    if (aviso){
+      if (pct >= 70 || antigos.length){
+        aviso.hidden = false;
+        aviso.textContent = `Espaço do app: ${fmt(usado/1024/1024)} MB de ~5 MB (${pct}%)` +
+          (antigos.length ? ` · ${antigos.length} backup(s) antigo(s) ocupando espaço — use "Liberar espaço".` : ' — acima de 90% os salvamentos podem falhar.');
+      } else { aviso.hidden = true; aviso.textContent = ''; }
+    }
     const act = active();
     const mine = act ? state.sessions.filter(x => x.studentId === act.id).length : 0;
     $('#historyCount').textContent = act
@@ -5825,6 +5942,21 @@ ${corpo}
       : '<div class="empty">Nenhum aluno cadastrado.</div>';
     $$('.edit-student').forEach(b => b.addEventListener('click', () => openStudent(state.students.find(s => s.id === b.dataset.id))));
   }
+  const saveWarnBtn = $('#saveWarnBtn');
+  if (saveWarnBtn) saveWarnBtn.addEventListener('click', () => {
+    const el = $('#exportBtn'); if (el) el.click(); else notify('Abra Dados e backup para exportar.', true);
+  });
+  const freeSpaceBtn = $('#freeSpaceBtn');
+  if (freeSpaceBtn) freeSpaceBtn.addEventListener('click', () => {
+    const antes = usarEspaco();
+    backupsAntigosLimpar(0);
+    const depois = usarEspaco();
+    const livre = Math.max(0, antes - depois);
+    renderData();
+    notify(livre > 0
+      ? `Liberado ${fmt(livre/1024)} KB de backups antigos.`
+      : 'Não havia backups antigos para remover. O espaço usado é dos seus dados.');
+  });
   $('#exportBtn').addEventListener('click', () => {
     const payload = Object.assign({app:'GH Performance', exportedAt:new Date().toISOString()}, state, {assessments: state.assessments || []});
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
@@ -6480,7 +6612,18 @@ ${corpo}
     if (errs.length){ $('#avFormWarn').textContent = 'Corrija: ' + errs.join('; ') + '.'; return notify('Verifique os campos.', true); }
     $('#avFormWarn').textContent = '';
     const dup = avList().find(x => x.studentId === a.studentId && x.date === a.date && x.id !== a.id);
-    if (dup && !confirm('Já existe uma avaliação nesta data para este aluno. Salvar mesmo assim?')) return;
+    if (dup){
+      let seguir = false;
+      try {
+        seguir = confirm(`Já existe uma avaliação deste aluno em ${dateFmt(a.date)}.\n\nSalvar mesmo assim (ficará uma segunda avaliação na mesma data)?`);
+      } catch (e){ seguir = false; }
+      if (!seguir){
+        notify('Salvamento cancelado — já existe avaliação nessa data. Toque em Editar na lista para alterar a existente.', true);
+        const aviso = $('#avFormWarn');
+        if (aviso) aviso.textContent = `Já existe avaliação em ${dateFmt(a.date)}. Edite a existente ou mude a data para salvar uma nova.`;
+        return;
+      }
+    }
     a.updatedAt = new Date().toISOString();
     if (avEditing){
       const i = avList().findIndex(x => x.id === avEditing);
@@ -6490,7 +6633,8 @@ ${corpo}
       avList().push(a);
     }
     const wasNew = !avEditing;
-    avCloseForm(); save();
+    if (!save()) return;                 /* nao fecha o formulario se nao gravou */
+    avCloseForm();
     notify(wasNew ? 'Avaliação registrada.' : 'Avaliação atualizada.');
   }
 
@@ -6544,10 +6688,9 @@ ${corpo}
   }
   function avApplyImport(payload, silent){
     if (!payload || !Array.isArray(payload.alunos)) throw new Error('formato');
-    let backupKey = '';
-    try { backupKey = AV_BACKUP_PREFIX + new Date().toISOString().replace(/[:.]/g, '-');
-      localStorage.setItem(backupKey, JSON.stringify(state));
-      avPruneBackups(); } catch (e){}
+    /* Sem backup do estado inteiro no localStorage: ocupava a cota e derrubava o salvamento.
+       O backup real e o "Exportar JSON" da aba Dados e backup. */
+    try { backupsAntigosLimpar(1); } catch (e){}
     avList();
     const R = { novos: 0, atualizados: 0, ignorados: 0, conflitos: [], avNovas: 0, avAtualizadas: 0, avIgnoradas: 0 };
     payload.alunos.forEach(imp => {
@@ -6922,7 +7065,15 @@ ${corpo}
   const evolReportBtn = $('#evolReportBtn');
   if (evolReportBtn) evolReportBtn.addEventListener('click', relatorioEvolucao);
 
-function renderAll(){ renderPicker(); alWire(); alunoPickWire(); alRender(); renderAlunoFab(); geralRender(); renderDashboard(); renderDashAlerts(); renderPlans(); renderHistory(); renderData(); renderSessionDays(); updateSessionHint(); renderAval(); renderGrupo();
+  /* Se o aparelho estiver perto do limite, remove de cara os backups antigos do estado
+     (eram cópias inteiras que nunca eram usadas e derrubavam o salvamento). */
+  function aliviarEspacoNoBoot(){
+    try {
+      const usado = usarEspaco();
+      if (usado > 3.2 * 1024 * 1024) backupsAntigosLimpar(0);
+    } catch (e){}
+  }
+  function renderAll(){ renderPicker(); alWire(); alunoPickWire(); alRender(); renderAlunoFab(); geralRender(); renderDashboard(); renderDashAlerts(); renderPlans(); renderHistory(); renderData(); renderSessionDays(); updateSessionHint(); renderAval(); renderGrupo();
     if ($('#montar') && $('#montar').classList.contains('active')) mtRender();
     finRender(); ckRender(); ckWire(); tabsWrapWire(); }
   $('#sessionDate').value = today();
