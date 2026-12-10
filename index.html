@@ -728,6 +728,17 @@
     .save-warn[hidden]{display:none}
     .save-warn-btn{border:1px solid var(--danger);background:transparent;color:#ffd9d4;
       border-radius:9px;padding:6px 11px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+    /* ações de PDF: botões visíveis e com quebra confortável no celular */
+    .actions{row-gap:8px}
+    .actions .btn{max-width:100%}
+    .fin-hist-acts{flex-wrap:wrap;justify-content:flex-end}
+    .fin-pdf-row{white-space:nowrap;padding:6px 9px;font-size:11.5px}
+    @media(max-width:600px){
+      .fin-hist-row{grid-template-columns:1fr auto}
+      .fin-hist-acts{grid-column:1 / -1;justify-content:flex-end}
+      #pdfFichaBtn,#avPdfBtn,#evolPdfBtn,#finAlunoReciboPdf{flex:1 1 100%;white-space:nowrap}
+    }
 </style>
 </head>
 <body>
@@ -951,11 +962,13 @@
       <div class="actions" style="justify-content:space-between;margin-bottom:14px">
         <h2 style="margin:0">Fichas de treino</h2>
         <div class="actions">
-          <button class="btn secondary" id="printFichaBtn">🖨 PDF da ficha</button>
+          <button class="btn secondary" id="printFichaBtn">🖨 Imprimir ficha</button>
+          <button class="btn secondary" id="pdfFichaBtn">📲 Enviar no WhatsApp</button>
           <button class="btn" id="shareFichaBtn">🔗 Compartilhar com o aluno</button>
           <button class="btn secondary" id="importFichaBtn">Importar ficha</button>
           <button class="btn secondary" id="dupPlanBtn">⧉ Duplicar ficha</button>
           <button class="btn secondary" id="evolReportBtn">📈 Relatório de evolução</button>
+          <button class="btn secondary" id="evolPdfBtn">📲 Enviar no WhatsApp</button>
           <button class="btn" id="newPlanBtn">+ Nova ficha</button>
         </div>
       </div>
@@ -1103,7 +1116,8 @@
       <div class="actions" style="justify-content:space-between;margin-bottom:14px">
         <h2 style="margin:0">Avaliação física</h2>
         <div class="actions">
-          <button class="btn secondary" id="avPrintBtn">🖨 PDF do relatório</button>
+          <button class="btn secondary" id="avPrintBtn">🖨 Imprimir relatório</button>
+          <button class="btn secondary" id="avPdfBtn">📲 Enviar no WhatsApp</button>
           <button class="btn secondary" id="avImportBtn">Importar avaliações</button>
           <input type="file" id="avImportFile" accept="application/json,.json" class="hidden">
           <button class="btn" id="avNewBtn">+ Nova avaliação</button>
@@ -1375,6 +1389,7 @@
           <h3 style="margin:0">Histórico de pagamentos</h3>
           <div class="actions">
             <button class="btn secondary small" type="button" id="finAlunoRecibo">🧾 Recibo do mês</button>
+            <button class="btn secondary small" type="button" id="finAlunoReciboPdf">📲 Enviar no WhatsApp</button>
             <button class="btn secondary small" type="button" id="finAlunoReciboCopiar">💬 Copiar recibo</button>
             <button class="btn secondary small" type="button" id="finAlunoNovo">+ Lançar pagamento</button>
           </div>
@@ -2191,6 +2206,7 @@
           <div class="muted">${finMesCurto(p.mes)}</div>
           <div class="fin-hist-acts">
             <button class="fin-x" type="button" data-finrec="${esc(p.id)}" data-finrecmes="${esc(p.mes)}" title="Recibo deste lançamento">🧾</button>
+            <button class="btn secondary small fin-pdf-row" type="button" data-finrecpdf="${esc(p.id)}" data-finrecmes="${esc(p.mes)}">📲 Enviar no WhatsApp</button>
             <button class="fin-x" type="button" data-finrm="${esc(p.id)}" title="Excluir lançamento">×</button>
           </div>
         </div>`).join('')
@@ -2263,11 +2279,14 @@
     $('#finBusca').addEventListener('input', e => { finBusca = e.target.value; finRender(); });
     $('#finCsv').addEventListener('click', finCSV);
   const prFicha = $('#printFichaBtn'); if (prFicha) prFicha.addEventListener('click', printFicha);
+  const pdfFichaBtn = $('#pdfFichaBtn'); if (pdfFichaBtn) pdfFichaBtn.addEventListener('click', () => printFicha({ pdf: true }));
   const dAd = $('#dashAlertaDias');
   if (dAd) dAd.addEventListener('change', () => { const n = num(dAd.value); state.alertaDias = n >= 1 ? Math.round(n) : 7; save(); });
   const prAval = $('#avPrintBtn'); if (prAval) prAval.addEventListener('click', () => printAvaliacao());
+  const pdfAval = $('#avPdfBtn'); if (pdfAval) pdfAval.addEventListener('click', () => printAvaliacao({ pdf: true }));
   const fRec = $('#finAlunoRecibo'); if (fRec) fRec.addEventListener('click', () => finEditId && finRecibo(finEditId, finMes));
   const fRecC = $('#finAlunoReciboCopiar'); if (fRecC) fRecC.addEventListener('click', () => finEditId && finCopiarRecibo(finEditId, finMes));
+  const fRecP = $('#finAlunoReciboPdf'); if (fRecP) fRecP.addEventListener('click', () => finEditId && finRecibo(finEditId, finMes, null, { pdf: true }));
   const shF = $('#shareFichaBtn'); if (shF) shF.addEventListener('click', () => alunoGerarLink());
   const alCop = $('#alunoLinkCopiar');
   if (alCop) alCop.addEventListener('click', () => {
@@ -2290,6 +2309,8 @@
   if (fHist) fHist.addEventListener('click', e => {
     const rec = e.target.closest('[data-finrec]');
     if (rec && finEditId){ finRecibo(finEditId, rec.dataset.finrecmes, rec.dataset.finrec); return; }
+    const recPdf = e.target.closest('[data-finrecpdf]');
+    if (recPdf && finEditId){ finRecibo(finEditId, recPdf.dataset.finrecmes, recPdf.dataset.finrecpdf, { pdf: true }); return; }
   });
     $('#finAjustes').addEventListener('click', finAjustesOpen);
 
@@ -5141,8 +5162,482 @@ ${corpo}
     setTimeout(() => { try { w.print(); } catch (e){} }, 700);
   }
 
+  /* ================= GERADOR DE PDF (nativo, offline, sem bibliotecas) =================
+     PDF 1.4 escrito manualmente. Texto em Helvetica/Helvetica-Bold com
+     /WinAnsiEncoding, A4 retrato, paginacao e rodape "pagina X de Y".
+     Nao usa CDN, import, fetch nem qualquer lib externa.                              */
+  const PDF_PW = 595.28, PDF_PH = 841.89, PDF_MG = 48;
+  const PDF_BODY = 10.5, PDF_LEAD = 14;
+  const PDF_WIDTHS = (function(){
+    const m = {};
+    const add = (s, w) => { for (let i = 0; i < s.length; i++) m[s[i]] = w; };
+    add(' ', 278);
+    add('!|"\'`,.:;ijltfI()[]/\\-', 300);
+    add('0123456789', 556);
+    add('ABCDEFGHJKLPQRSTUVXYZ', 667);
+    add('MW', 833); add('OQGD', 778); add('m', 833); add('w', 722);
+    add('abcdeghknopqsuvxyz', 500); add('r', 333);
+    return m;
+  })();
+  /* Medição real das larguras com canvas (fallback: tabela aproximada acima).
+     Helvetica e Arial têm a mesma métrica; acentos deixam de cair no 500 fixo. */
+  const __pdfCv = (function(){ try { return document.createElement('canvas').getContext('2d'); } catch (e){ return null; } })();
+  const __pdfWC = Object.create(null);
+  function pdfTextW(s, size, bold){
+    s = String(s == null ? '' : s);
+    const key = size + '|' + (bold ? 1 : 0) + '|' + s;
+    const hit = __pdfWC[key];
+    if (hit !== undefined) return hit;
+    let w = 0;
+    if (__pdfCv){
+      try {
+        __pdfCv.font = (bold ? 'bold ' : '') + size + 'px Helvetica, Arial';
+        w = __pdfCv.measureText(s).width || 0;
+      } catch (e){ w = 0; }
+    }
+    if (!w){
+      let n = 0;
+      for (let i = 0; i < s.length; i++) n += (PDF_WIDTHS[s[i]] || 500);
+      w = n / 1000 * size * (bold ? 1.035 : 1);
+    }
+    __pdfWC[key] = w;
+    return w;
+  }
+
+  const PDF_HIGH = { '\u2013':0x96, '\u2014':0x97, '\u2018':0x91, '\u2019':0x92,
+    '\u201c':0x93, '\u201d':0x94, '\u2022':0x95, '\u2026':0x85, '\u20ac':0x80,
+    '\u2122':0x99, '\u00a0':32 };
+  function pdfToLatin1(s){
+    let out = '';
+    for (let i = 0; i < s.length; i++){
+      const c = s.charCodeAt(i);
+      if (c === 9 || c === 10 || c === 13){ out += ' '; continue; }
+      if (c < 32 || (c >= 127 && c < 160)) continue;
+      if (c >= 32 && c < 127){ out += s[i]; continue; }
+      if (c >= 0xA0 && c <= 0xFF){ out += s[i]; continue; }
+      const ch = s[i];
+      if (PDF_HIGH[ch] !== undefined){ out += String.fromCharCode(PDF_HIGH[ch]); continue; }
+      let base = ch;
+      try { base = ch.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e){ base = ''; }
+      if (!base){ out += '?'; continue; }
+      for (let k = 0; k < base.length; k++){
+        const b = base.charCodeAt(k);
+        out += (b >= 32 && b < 127) ? base[k] : '?';
+      }
+    }
+    return out;
+  }
+  function pdfEsc(s){
+    return pdfToLatin1(String(s == null ? '' : s))
+      .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  }
+  function pdfWrap(text, size, bold, maxW){
+    const words = String(text).replace(/\s+/g, ' ').trim().split(' ');
+    const out = []; let cur = '';
+    for (let i = 0; i < words.length; i++){
+      const w = words[i];
+      if (!w) continue;
+      const test = cur ? cur + ' ' + w : w;
+      if (pdfTextW(test, size, bold) <= maxW){ cur = test; continue; }
+      if (cur){ out.push(cur); cur = ''; }
+      if (pdfTextW(w, size, bold) <= maxW){ cur = w; continue; }
+      let part = '';
+      for (let k = 0; k < w.length; k++){
+        if (part && pdfTextW(part + w[k], size, bold) > maxW){ out.push(part); part = ''; }
+        part += w[k];
+      }
+      cur = part;
+    }
+    if (cur || !out.length) out.push(cur);
+    return out;
+  }
+  function pdfN(n){ return (Math.round(n * 100) / 100).toFixed(2); }
+  function pdfBuild(linhas, opts){
+    opts = opts || {};
+    const titulo = opts.titulo || 'Documento';
+    const maxW = PDF_PW - PDF_MG * 2;
+    const wrapW = maxW - 2;
+    const topY = PDF_PH - PDF_MG;
+    const headerH = 64;
+    const bodyTop = topY - headerH;
+    const bodyBottom = PDF_MG + 34;
+    const flow = [];
+    const imagens = [];
+    let pdfTblSeq = 0, pdfTblAtual = 0;
+    function colFractions(n){
+      if (n <= 1) return [1];
+      if (n === 2) return [0.62, 0.38];
+      if (n === 3) return [0.44, 0.28, 0.28];
+      if (n === 4) return [0.34, 0.22, 0.22, 0.22];
+      if (n === 5) return [0.26, 0.18, 0.20, 0.18, 0.18];
+      if (n === 6) return [0.40, 0.08, 0.14, 0.12, 0.08, 0.18];
+      const f = [], each = 1 / n;
+      for (let i = 0; i < n; i++) f.push(each);
+      return f;
+    }
+    function cellFit(txt, size, bold, w){
+      txt = String(txt == null ? '' : txt);
+      if (pdfTextW(txt, size, bold) <= w) return txt;
+      const ell = '\u2026';
+      let s = txt;
+      while (s.length && pdfTextW(s + ell, size, bold) > w) s = s.slice(0, -1);
+      s = s.replace(/\s+$/, '');
+      return s ? s + ell : ell;
+    }
+    (linhas || []).forEach(raw => {
+      const l = (raw == null) ? { text:'' } : (typeof raw === 'string' ? { text:raw } : raw);
+      if (l.img){
+        const im = l.img;
+        const iw = Math.max(1, im.w || 1), ih = Math.max(1, im.h || 1);
+        let w = Math.min(maxW, 500);
+        let h = w * ih / iw;
+        const maxH = bodyTop - bodyBottom - 18;
+        if (h > maxH){ h = maxH; w = h * iw / ih; }
+        imagens.push(im);
+        flow.push({ img:true, imgIndex: imagens.length - 1, imgW: w, imgH: h, lead: h + 12 });
+        return;
+      }
+      if (l.row){
+        const cells = l.row.map(c => ({ t: String(c && c.t != null ? c.t : ''), right: !!(c && c.right) }));
+        if (cells.length === 1){
+          const size = l.bold ? 10.5 : PDF_BODY;
+          pdfWrap(cells[0].t || '—', size, !!l.bold, wrapW).forEach((t, i) => {
+            flow.push({ text: t, bold: !!l.bold, size, lead: Math.max(PDF_LEAD, size + 3.6), first: (i === 0) });
+          });
+          return;
+        }
+        if (l.bold){ pdfTblSeq++; pdfTblAtual = pdfTblSeq; }
+        flow.push({ row: cells, fr: colFractions(cells.length), bold: !!l.bold, size: 9.6, lead: 13.4, keepWithNext: !!l.bold, tbl: pdfTblAtual });
+        return;
+      }
+      const txt = String(l.text == null ? '' : l.text);
+      const bold = !!l.bold;
+      if (!txt.trim()){ flow.push({ blank:true, lead:6 }); return; }
+      const size = l.size || (bold ? 11 : PDF_BODY);
+      const lead = l.lead || Math.max(PDF_LEAD, size + 3.6);
+      const wraps = pdfWrap(txt, size, bold, wrapW);
+      wraps.forEach((t, i) => {
+        const it = { text:t, bold, size, lead, first:(i === 0) };
+        if (i === 0 && l.keepWithNext) it.keepWithNext = true;
+        flow.push(it);
+      });
+    });
+    /* paginação: cabeçalho de seção nunca fica sozinho no pé (keepWithNext) */
+    const pages = []; let cur = []; let y = bodyTop;
+    flow.forEach((f, idx) => {
+      let need = f.lead;
+      if (f.keepWithNext){
+        let j = idx + 1, cnt = 0;
+        while (j < flow.length && cnt < 2){
+          need += flow[j].lead;
+          if (!flow[j].blank) cnt++;
+          j++;
+        }
+      }
+      if (y - need < bodyBottom && cur.length){ pages.push(cur); cur = []; y = bodyTop; }
+      cur.push(f); y -= f.lead;
+    });
+    if (cur.length || !pages.length) pages.push(cur);
+    /* viúva: não começar página com 1 única linha de um parágrafo */
+    const isText = f => !!(f && f.text && !f.row && !f.img);
+    for (let p = 1; p < pages.length; p++){
+      const pg = pages[p];
+      if (!pg.length) continue;
+      const f0 = pg[0], f1 = pg[1];
+      const alone = isText(f0) && f0.first === false && (!isText(f1) || f1.first === true);
+      if (!alone) continue;
+      const prev = pages[p - 1];
+      let k = prev.length - 1;
+      while (k >= 0 && prev[k].blank) k--;
+      if (k > 0 && isText(prev[k]) && prev[k].first === false){
+        pg.unshift(prev.splice(k, 1)[0]);
+      }
+    }
+    /* tabela que continua na página seguinte repete o cabeçalho em negrito */
+    for (let p = 1; p < pages.length; p++){
+      const pg = pages[p];
+      if (!pg.length) continue;
+      const f0 = pg[0];
+      if (!(f0 && f0.row && !f0.bold && f0.tbl)) continue;
+      let hdr = null;
+      for (let k = p - 1; k >= 0 && !hdr; k--){
+        hdr = pages[k].find(x => x.row && x.bold && x.tbl === f0.tbl) || null;
+      }
+      if (!hdr) continue;
+      let usado = 0;
+      pg.forEach(x => { usado += x.lead; });
+      if (usado + hdr.lead <= bodyTop - bodyBottom) pg.unshift(Object.assign({}, hdr));
+    }
+    const total = pages.length;
+    function content(pg, pi){
+      let s = '';
+      s += 'BT /F2 16 Tf 0.06 0.08 0.06 rg 48 ' + pdfN(topY - 15) + ' Td (' + pdfEsc('GH PERFORMANCE') + ') Tj ET\n';
+      s += 'BT /F1 8 Tf 0.45 0.42 0.30 rg 48 ' + pdfN(topY - 27) + ' Td (' + pdfEsc('Engenharia do Estímulo Real') + ') Tj ET\n';
+      s += 'BT /F2 10.5 Tf 0.12 0.12 0.12 rg 48 ' + pdfN(topY - 46) + ' Td (' + pdfEsc(titulo) + ') Tj ET\n';
+      s += '0.79 0.59 0.12 RG 1.6 w 48 ' + pdfN(topY - 54) + ' m ' + pdfN(PDF_PW - PDF_MG) + ' ' + pdfN(topY - 54) + ' l S\n';
+      let yy = bodyTop;
+      pg.forEach(f => {
+        if (f.img){
+          s += 'q\n' + pdfN(f.imgW) + ' 0 0 ' + pdfN(f.imgH) + ' ' + pdfN(PDF_MG) + ' ' + pdfN(yy - f.imgH) + ' cm\n/Im' + (f.imgIndex + 1) + ' Do\nQ\n';
+        } else if (f.row){
+          const pad = 3;
+          let x = PDF_MG;
+          for (let c = 0; c < f.row.length; c++){
+            const cw = maxW * f.fr[c];
+            const cell = f.row[c];
+            const txt = cellFit(cell.t, f.size, f.bold, Math.max(4, cw - pad * 2));
+            const tw = pdfTextW(txt, f.size, f.bold);
+            const tx = cell.right ? (x + cw - pad - tw) : (x + pad);
+            s += 'BT /' + (f.bold ? 'F2' : 'F1') + ' ' + f.size + ' Tf 0.09 0.10 0.09 rg ' + pdfN(tx) + ' ' + pdfN(yy - f.size) + ' Td (' + pdfEsc(txt) + ') Tj ET\n';
+            if (c < f.row.length - 1) s += '0.86 0.84 0.79 RG 0.4 w ' + pdfN(x + cw) + ' ' + pdfN(yy - f.lead + 1.5) + ' m ' + pdfN(x + cw) + ' ' + pdfN(yy - 1.5) + ' l S\n';
+            x += cw;
+          }
+          s += '0.88 0.86 0.81 RG 0.5 w 48 ' + pdfN(yy - f.lead + 1.5) + ' m ' + pdfN(48 + maxW) + ' ' + pdfN(yy - f.lead + 1.5) + ' l S\n';
+        } else if (f.text){
+          const base = yy - f.size;
+          s += 'BT /' + (f.bold ? 'F2' : 'F1') + ' ' + f.size + ' Tf 0.09 0.10 0.09 rg 48 ' + pdfN(base) +
+               ' Td (' + pdfEsc(f.text) + ') Tj ET\n';
+        }
+        yy -= (f.blank ? 6 : f.lead);
+      });
+      s += '0.79 0.59 0.12 RG 0.8 w 48 ' + pdfN(PDF_MG + 18) + ' m ' + pdfN(PDF_PW - PDF_MG) + ' ' + pdfN(PDF_MG + 18) + ' l S\n';
+      s += 'BT /F1 8 Tf 0.42 0.42 0.42 rg 48 ' + pdfN(PDF_MG + 4) + ' Td (' + pdfEsc('página ' + (pi + 1) + ' de ' + total) + ') Tj ET\n';
+      return s;
+    }
+    const N = total;
+    const chunks = []; let len = 0;
+    const put = (str) => {
+      const u = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) u[i] = str.charCodeAt(i) & 0xFF;
+      chunks.push(u); len += u.length;
+    };
+    const offsets = [];
+    put('%PDF-1.4\n%' + String.fromCharCode(0xE2, 0xE3, 0xCF, 0xD3) + '\n');
+    const obj = (n, body) => { offsets[n] = len; put(n + ' 0 obj\n' + body + '\nendobj\n'); };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    const kids = [];
+    for (let i = 0; i < N; i++) kids.push((3 + i) + ' 0 R');
+    obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + N + ' >>');
+    const contentBase = 3 + N, font1 = 3 + 2 * N, font2 = 4 + 2 * N, imgBase = 5 + 2 * N;
+    let xobj = '';
+    for (let i = 0; i < imagens.length; i++) xobj += '/Im' + (i + 1) + ' ' + (imgBase + i) + ' 0 R ';
+    const res = '<< /Font << /F1 ' + font1 + ' 0 R /F2 ' + font2 + ' 0 R >>' + (imagens.length ? ' /XObject << ' + xobj + '>>' : '') + ' >>';
+    for (let i = 0; i < N; i++){
+      obj(3 + i, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pdfN(PDF_PW) + ' ' + pdfN(PDF_PH) +
+        '] /Resources ' + res + ' /Contents ' + (contentBase + i) + ' 0 R >>');
+      const cs = content(pages[i], i);
+      obj(contentBase + i, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + 'endstream');
+    }
+    obj(font1, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(font2, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    for (let i = 0; i < imagens.length; i++){
+      const im = imagens[i];
+      const head = '<< /Type /XObject /Subtype /Image /Width ' + (im.w | 0) + ' /Height ' + (im.h | 0) +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.bytes.length + ' >>\nstream\n';
+      offsets[imgBase + i] = len;
+      put((imgBase + i) + ' 0 obj\n' + head);
+      chunks.push(im.bytes); len += im.bytes.length;
+      put('\nendstream\nendobj\n');
+    }
+    const size = 4 + 2 * N + imagens.length;
+    const xrefAt = len;
+    let xref = 'xref\n0 ' + (size + 1) + '\n0000000000 65535 f \n';
+    for (let i = 1; i <= size; i++){
+      xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+    }
+    put(xref);
+    put('trailer\n<< /Size ' + (size + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF\n');
+    let totalLen = 0; chunks.forEach(c => { totalLen += c.length; });
+    const bytes = new Uint8Array(totalLen);
+    let off = 0; chunks.forEach(c => { bytes.set(c, off); off += c.length; });
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+
+  /* ---------- HTML -> linhas de texto ---------- */
+  function pdfJpegSize(u8){
+    if (!u8 || u8.length < 4 || u8[0] !== 0xFF || u8[1] !== 0xD8) return null;
+    let i = 2;
+    while (i < u8.length - 9){
+      if (u8[i] !== 0xFF){ i++; continue; }
+      const m = u8[i + 1];
+      if (m === 0xFF){ i++; continue; }
+      if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)){ i += 2; continue; }
+      const len = (u8[i + 2] << 8) | u8[i + 3];
+      if (!len || len < 2) break;
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC){
+        const h = (u8[i + 5] << 8) | u8[i + 6];
+        const w = (u8[i + 7] << 8) | u8[i + 8];
+        return (w > 0 && h > 0) ? { w: w, h: h } : null;
+      }
+      i += 2 + len;
+    }
+    return null;
+  }
+  function pdfBytesFromDataUrl(src){
+    const m = /^data:image\/jpeg;base64,([\s\S]+)$/i.exec(String(src || ''));
+    if (!m) return null;
+    try {
+      const bin = atob(m[1].replace(/\s+/g, ''));
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    } catch (e){ return null; }
+  }
+  function pdfLinesFromHtml(corpoHtml){
+    const out = [];
+    let cur = '', curLen = 0, curBoldLen = 0;
+    const collapse = t => String(t == null ? '' : t).replace(/\s+/g, ' ');
+    function flush(){
+      const t = collapse(cur).trim();
+      if (t) out.push({ text: t, bold: curLen > 0 && curBoldLen >= curLen });
+      cur = ''; curLen = 0; curBoldLen = 0;
+    }
+    function add(t, bold){
+      t = String(t == null ? '' : t);
+      cur += t; curLen += t.length;
+      if (bold) curBoldLen += t.length;
+    }
+    function walk(node, inferBold){
+      const kids = node.childNodes || [];
+      for (let i = 0; i < kids.length; i++){
+        const n = kids[i];
+        if (n.nodeType === 3){ add(n.nodeValue, inferBold); continue; }
+        if (n.nodeType !== 1) continue;
+        const tag = n.tagName.toLowerCase();
+        if (tag === 'style' || tag === 'script' || tag === 'head' || tag === 'title' || tag === 'meta' || tag === 'link') continue;
+        if (tag === 'br'){ flush(); continue; }
+        if (tag === 'img'){
+          flush();
+          const u8 = pdfBytesFromDataUrl(n.getAttribute('src'));
+          if (u8){
+            const dim = pdfJpegSize(u8);
+            if (dim) out.push({ img: { bytes: u8, w: dim.w, h: dim.h } });
+          }
+          continue;
+        }
+        if (tag === 'hr'){ flush(); out.push({ text: '----------------------------------------' }); continue; }
+        if (tag === 'h1' || tag === 'h2' || tag === 'h3' || tag === 'h4'){
+          flush();
+          const t = collapse(n.textContent).trim();
+          if (t){ out.push({ text: '' }); out.push({ text: t.toUpperCase(), bold: true, size: 11, keepWithNext: true }); }
+          continue;
+        }
+        if (tag === 'tr'){
+          flush();
+          const cells = [];
+          let allTh = true;
+          for (let c = 0; c < n.children.length; c++){
+            const cell = n.children[c];
+            const ct = cell.tagName.toLowerCase();
+            if (ct !== 'td' && ct !== 'th') continue;
+            if (ct !== 'th') allTh = false;
+            const v = collapse(cell.textContent).trim();
+            cells.push({ t: v || '—', right: !!(cell.classList && cell.classList.contains('n')) });
+          }
+          if (cells.length) out.push({ row: cells, bold: allTh });
+          continue;
+        }
+        if (tag === 'li'){
+          flush();
+          add('• ');
+          walk(n, false);
+          flush();
+          continue;
+        }
+        if (tag === 'td' || tag === 'th' || tag === 'tbody' || tag === 'thead' || tag === 'table'){
+          walk(n, inferBold);
+          continue;
+        }
+        if (tag === 'b' || tag === 'strong'){ if (cur && !/\s$/.test(cur)) cur += ' '; walk(n, true); continue; }
+        if (tag === 'figcaption'){ flush(); walk(n, false); flush(); continue; }
+        if (tag === 'p' || tag === 'div' || tag === 'section' || tag === 'article' || tag === 'figure'){
+          flush(); walk(n, inferBold); flush(); continue;
+        }
+        if (cur && !/\s$/.test(cur)) cur += ' ';
+        walk(n, inferBold);
+      }
+    }
+    const root = document.createElement('div');
+    root.innerHTML = String(corpoHtml == null ? '' : corpoHtml);
+    walk(root, false);
+    flush();
+    return out;
+  }
+
+  /* ---------- PDF pronto para uso ---------- */
+  function pdfSlug(s){
+    let t = String(s || 'documento');
+    try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e){}
+    t = t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+    return t || 'documento';
+  }
+  function pdfHojeISO(){
+    const d = new Date();
+    const p = n => (n < 10 ? '0' + n : '' + n);
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function pdfGerar(titulo, corpoHtml, opcoes){
+    const linhas = pdfLinesFromHtml(corpoHtml);
+    const blob = pdfBuild(linhas, { titulo });
+    const nome = 'gh-performance-' + pdfSlug(titulo) + (/20\d\d/.test(String(titulo || '')) ? '' : '-' + pdfHojeISO()) + '.pdf';
+    let file = null;
+    try { file = new File([blob], nome, { type: 'application/pdf' }); } catch (e){ file = blob; }
+    return { blob, file, nome, linhas };
+  }
+  function pdfBaixar(blob, nome){
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = nome; a.rel = 'noopener';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
+      return true;
+    } catch (e){ return false; }
+  }
+  function pdfTel(tel){
+    const t = String(tel || '').replace(/\D/g, '');
+    if (!t) return '';
+    return (t.length === 10 || t.length === 11) ? '55' + t : t;
+  }
+  function pdfTelDoAluno(id){
+    try { if (id && state && state.finance && state.finance.students && state.finance.students[id]) return state.finance.students[id].tel || ''; } catch (e){}
+    try { return id ? (finCfg(id).tel || '') : ''; } catch (e){}
+    return '';
+  }
+  async function pdfCompartilharWhatsApp(titulo, corpoHtml, tel){
+    if (!corpoHtml) return notify('Nada para gerar no PDF.', true);
+    let doc;
+    try { doc = pdfGerar(titulo, corpoHtml); }
+    catch (e){ return notify('Não foi possível gerar o PDF.', true); }
+    const file = doc.file;
+    const msg = 'PDF gerado pelo GH Performance — ' + titulo;
+    if (navigator.canShare && file && navigator.canShare({ files: [file] })){
+      try {
+        await navigator.share({ files: [file], title: titulo, text: msg });
+        return notify('PDF enviado.');
+      } catch (e){
+        /* SOMENTE o cancelamento do usuário é silencioso; qualquer outro erro
+           (NotAllowedError, DataError, etc.) cai no fallback de download. */
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    const ok = pdfBaixar(doc.blob, doc.nome);
+    if (!ok) return notify('Não foi possível baixar o PDF.', true);
+    const z = pdfTel(tel);
+    if (z && z.length >= 12){
+      const aviso = msg + '\n\nO PDF foi baixado neste aparelho — anexe o arquivo "' + doc.nome + '" na conversa.';
+      window.open('https://wa.me/' + z + '?text=' + encodeURIComponent(aviso), '_blank');
+      notify('PDF baixado. Anexe o arquivo no WhatsApp.');
+    } else {
+      notify('Complete o WhatsApp do aluno (DDD + número) — o PDF foi baixado. Anexe o arquivo na conversa.', true);
+    }
+  }
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1'){
+    window.__pdfTeste = { pdfGerar: pdfGerar, pdfLinesFromHtml: pdfLinesFromHtml, pdfBuild: pdfBuild, pdfCompartilharWhatsApp: pdfCompartilharWhatsApp };
+  }
+
   /* ---------- PDF: ficha de treino ---------- */
-  function printFicha(){
+  function printFicha(opcoes){
     const s = active();
     if (!s) return notify('Selecione um aluno.', true);
     const plan = plansOf(s.id);
@@ -5170,11 +5665,13 @@ ${corpo}
       <h2>${esc(plan.title || 'Ficha de treino')} · ${plan.days.length} treino(s) · ${totalEx} exercícios</h2>
       ${dias}
       <p style="font-size:11px;color:#666;margin-top:18px">Carga é a referência da última sessão registrada. RIR = repetições na reserva (quanto ainda caberia).</p>`;
-    printDoc(`Ficha de treino — ${s.name}`, corpo);
+    const titulo = `Ficha de treino — ${s.name}`;
+    if (opcoes && opcoes.pdf) return pdfCompartilharWhatsApp(titulo, corpo, pdfTelDoAluno(s.id));
+    printDoc(titulo, corpo);
   }
 
   /* ---------- PDF: relatório de avaliação física ---------- */
-  async function printAvaliacao(){
+  async function printAvaliacao(opcoes){
     const a = avResultsSource();
     if (!a) return notify('Selecione uma avaliação.', true);
     const s = state.students.find(x => x.id === a.studentId);
@@ -5188,19 +5685,22 @@ ${corpo}
       const v = avNum((a.folds || {})[k]);
       return v === null ? '' : `<tr><td>${esc(label)}</td><td class="n">${avFmt(v)} mm</td></tr>`;
     }).join('');
-    let fotos = '';
+    let fotos = '', fotosAvulsas = '';
     try {
       const refs = [];
       AV_ANGLES.forEach(([k, label]) => (((a.photos || {})[k]) || []).forEach(r => refs.push({ r, label })));
       if (refs.length){
-        let figs = '';
+        let figs = '', nFotos = 0;
         for (const item of refs.slice(0, 6)){
           const blob = await avPhotoGet(item.r.id);
           if (!blob) continue;
-          const d = await avBlobToDataURL(blob);
-          if (d) figs += `<figure><img src="${d}" alt=""><figcaption>${esc(item.label)}</figcaption></figure>`;
+          const d = await avBlobToJpegDataURL(blob);
+          if (!d) continue;
+          nFotos++;
+          figs += `<figure><img src="${d}" alt=""><figcaption>${esc(item.label)}</figcaption></figure>`;
         }
-        if (figs) fotos = `<h2>Registro fotográfico</h2><div class="fotos">${figs}</div>`;
+        if (nFotos) fotos = `<h2>Registro fotográfico</h2><div class="fotos">${figs}</div>`;
+        else fotosAvulsas = `<p>Fotos disponíveis no aplicativo.</p>`;
       }
     } catch (e){}
     const corpo = `
@@ -5225,13 +5725,15 @@ ${corpo}
       ${medidas ? `<h2>Perimetria</h2><table><tbody>${medidas}</tbody></table>` : ''}
       ${dobras ? `<h2>Dobras cutâneas</h2><table><tbody>${dobras}</tbody></table>` : ''}
       ${a.notes ? `<h2>Observações</h2><p>${esc(a.notes)}</p>` : ''}
-      ${fotos}
+      ${fotos}${fotosAvulsas}
       <p style="font-size:10.5px;color:#777;margin-top:14px">% de gordura por Jackson &amp; Pollock (7 dobras) e equação de Siri, quando todas as dobras estão preenchidas.</p>`;
-    printDoc(`Avaliação física — ${s ? s.name : ''} ${dateFmt(a.date)}`, corpo);
+    const titulo = `Avaliação física — ${s ? s.name : ''} ${dateFmt(a.date)}`.replace(/\s+/g, ' ').trim();
+    if (opcoes && opcoes.pdf) return pdfCompartilharWhatsApp(titulo, corpo, pdfTelDoAluno(s ? s.id : a.studentId));
+    printDoc(titulo, corpo);
   }
 
   /* ---------- RECIBO de pagamento ---------- */
-  function finRecibo(id, mes, pagId){
+  function finRecibo(id, mes, pagId, opcoes){
     const s = state.students.find(x => x.id === id);
     if (!s) return notify('Aluno não encontrado.', true);
     const c = finCfg(id);
@@ -5260,7 +5762,9 @@ ${corpo}
         ${f.settings.pix ? `<p style="font-size:11.5px;color:#555">PIX${f.settings.titular ? ' de ' + esc(f.settings.titular) : ''}: <b>${esc(f.settings.pix)}</b></p>` : ''}
         <div class="assin">${esc(ghOwner())}</div>
       </div>`;
-    printDoc(`Recibo — ${s.name} — ${finMesLabel(mes)}`, corpo);
+    const titulo = `Recibo — ${s.name} — ${finMesLabel(mes)}`;
+    if (opcoes && opcoes.pdf) return pdfCompartilharWhatsApp(titulo, corpo, pdfTelDoAluno(id));
+    printDoc(titulo, corpo);
   }
 
   /* ---------- recibo em texto (para o WhatsApp) ---------- */
@@ -6234,6 +6738,34 @@ ${corpo}
     return new Promise(res => { try { const fr = new FileReader();
       fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(blob); } catch (e){ res(null); } });
   }
+  /* Converte qualquer foto em JPEG (DeviceRGB) para embutir no PDF como XObject. */
+  function avBlobToJpegDataURL(blob){
+    return new Promise(res => {
+      let url = '';
+      try {
+        url = URL.createObjectURL(blob);
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+            if (!W || !H) throw new Error('sem dimensao');
+            const sc = Math.min(1, 1000 / W);
+            const cv = document.createElement('canvas');
+            cv.width = Math.max(1, Math.round(W * sc));
+            cv.height = Math.max(1, Math.round(H * sc));
+            const cx = cv.getContext('2d');
+            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, cv.width, cv.height);
+            cx.drawImage(im, 0, 0, cv.width, cv.height);
+            const d = cv.toDataURL('image/jpeg', 0.85);
+            URL.revokeObjectURL(url);
+            res(d || null);
+          } catch (e){ try { URL.revokeObjectURL(url); } catch (x){} res(null); }
+        };
+        im.onerror = () => { try { URL.revokeObjectURL(url); } catch (x){} res(null); };
+        im.src = url;
+      } catch (e){ res(null); }
+    });
+  }
   async function avPhotoDel(key){
     const db = await avDb();
     return new Promise((res, rej) => { const t = db.transaction(AV_STORE, 'readwrite');
@@ -6985,7 +7517,7 @@ ${corpo}
     notify(`Ficha duplicada para ${dest.name}.`);
     renderPlans();
   }
-  function relatorioEvolucao(){
+  function relatorioEvolucao(opcoes){
     const s = active();
     if (!s) return notify('Selecione um aluno.', true);
     const sessions = sessionsFor(s.id);
@@ -7052,7 +7584,9 @@ ${corpo}
       <p style="font-size:10.5px;color:#777;margin-top:8px">1RM estimado pela equação de Epley (carga × (1 + reps ÷ 30)) — é uma estimativa, mais confiável em séries de até 10 repetições próximas da falha. As sugestões são indicações técnicas e dependem da aprovação do profissional.</p>
       <div class="assin">${esc(s.name)}</div>
     `;
-    printDoc(`Relatório de evolução — ${s.name}`, corpo);
+    const titulo = `Relatório de evolução — ${s.name}`;
+    if (opcoes && opcoes.pdf) return pdfCompartilharWhatsApp(titulo, corpo, pdfTelDoAluno(s.id));
+    printDoc(titulo, corpo);
     notify('Relatório gerado.');
   }
   const dupPlanBtn = $('#dupPlanBtn');
@@ -7063,7 +7597,9 @@ ${corpo}
     if (!box.hidden) dupPlanRender();
   });
   const evolReportBtn = $('#evolReportBtn');
-  if (evolReportBtn) evolReportBtn.addEventListener('click', relatorioEvolucao);
+  if (evolReportBtn) evolReportBtn.addEventListener('click', () => relatorioEvolucao());
+  const evolPdfBtn = $('#evolPdfBtn');
+  if (evolPdfBtn) evolPdfBtn.addEventListener('click', () => relatorioEvolucao({ pdf: true }));
 
   /* Se o aparelho estiver perto do limite, remove de cara os backups antigos do estado
      (eram cópias inteiras que nunca eram usadas e derrubavam o salvamento). */
