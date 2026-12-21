@@ -742,7 +742,109 @@
 
     .av-warn{color:#b42318;font-weight:600;margin:8px 0 0}
     .av-warn:empty{display:none}
-  </style>
+  
+    /* ===== MODO EXECUCAO DE AULA (escopo #exerciseCards.guiado) ===== */
+    .ex-sec-lbl,.ex-exec-pos,.ex-presc,.ex-gif-wrap{display:none}
+    .aula-prog{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px 12px;margin:0 0 12px}
+    .aula-prog[hidden]{display:none}
+    .aula-prog-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+    .aula-prog-top b{color:var(--accent2);font-size:12.5px}
+    .aula-prog-bar{height:9px;border-radius:99px;background:#1b2620;overflow:hidden;margin:7px 0 6px}
+    .aula-prog-bar i{display:block;height:100%;width:0;background:var(--gh-grad);border-radius:99px;transition:width .3s}
+    .aula-prog-sub{font-size:11px;color:var(--muted);line-height:1.4}
+    #exerciseCards.guiado{max-width:980px;margin:0 auto}
+    #exerciseCards.guiado .ex-card{display:none}
+    #exerciseCards.guiado .ex-card.atual{display:block;border:1px solid #2f4034;border-radius:20px;
+      background:linear-gradient(180deg,#132019,#0e1511);padding:14px;margin-bottom:14px;
+      scroll-margin-top:88px;box-shadow:0 18px 46px #0006;animation:aulaIn .28s ease}
+    #exerciseCards.guiado .ex-card.atual.flash{animation:aulaIn .28s ease,aulaGlow .9s ease}
+    @keyframes aulaIn{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @keyframes aulaGlow{0%{box-shadow:0 0 0 2px var(--accent),0 18px 46px #0006}100%{box-shadow:0 18px 46px #0006}}
+    #exerciseCards.guiado .ex-exec-hero{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);
+      gap:14px;align-items:stretch;margin-bottom:4px}
+    #exerciseCards.guiado .ex-gif-wrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+    #exerciseCards.guiado .ex-gif-stage{position:relative;flex:1;min-height:170px;border:1px solid var(--line);
+      border-radius:16px;background:radial-gradient(circle at 50% 30%,#1c2a22,#0b110d);
+      display:grid;place-items:center;overflow:hidden;cursor:zoom-in}
+    #exerciseCards.guiado .ex-gif{width:100%;height:100%;max-height:240px;object-fit:contain;display:block}
+    #exerciseCards.guiado .ex-gif[hidden]{display:none}
+    #exerciseCards.guiado .ex-gif-fb{display:flex;flex-direction:column;align-items:center;gap:6px;
+      padding:14px;text-align:center;color:var(--muted);font-size:11px;line-height:1.4}
+    #exerciseCards.guiado .ex-gif-fb[hidden]{display:none}
+    #exerciseCards.guiado .ex-gif-fb-ic{font-size:28px}
+    #exerciseCards.guiado .ex-gif-zoom{min-height:38px;border:1px solid var(--line);background:#0d1511;
+      color:var(--accent2);border-radius:11px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+    #exerciseCards.guiado .ex-gif-zoom[hidden]{display:none}
+    #exerciseCards.guiado .ex-exec-info{min-width:0;display:flex;flex-direction:column;gap:8px}
+    #exerciseCards.guiado .ex-exec-pos{display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+      font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+    #exerciseCards.guiado .ex-pos-txt{color:var(--accent2)}
+    #exerciseCards.guiado .ex-tech-pill{border:1px solid var(--accent);color:var(--accent2);
+      border-radius:999px;padding:2px 8px;font-size:9.5px;letter-spacing:.4px;background:#d8a93d14}
+    #exerciseCards.guiado .ex-pos-prog{margin-left:auto;color:#8fb79d;border:1px solid #2c4436;
+      border-radius:999px;padding:2px 8px;background:#0d1511;font-size:9.5px}
+    #exerciseCards.guiado .ex-head{margin:0}
+    #exerciseCards.guiado .ex-head .ex-name{font-size:20px;font-weight:900;line-height:1.2;letter-spacing:-.01em;
+      padding:8px 10px;border-radius:12px;background:#0b110d;border:1px solid var(--line);color:var(--text)}
+    #exerciseCards.guiado .ex-head .ex-del{min-width:40px;min-height:40px;font-size:20px}
+    #exerciseCards.guiado .ex-tech{display:block;margin:0;padding:8px 9px;border:1px dashed var(--line);
+      border-radius:12px;background:#0b110d}
+    #exerciseCards.guiado .ex-tech .field{width:100%}
+    #exerciseCards.guiado .ex-tech .field label{font-size:9.5px;margin-bottom:3px}
+    #exerciseCards.guiado .ex-tech select{min-width:0;width:100%;font-size:12px;padding:7px 8px}
+    #exerciseCards.guiado .ex-tech .tech-hint{display:block;min-width:0;padding:5px 0 0;font-size:10.5px}
+    #exerciseCards.guiado .ex-presc{display:flex;flex-wrap:wrap;gap:5px}
+    #exerciseCards.guiado .ex-chip{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--line);
+      background:#0d1511;color:var(--text);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;line-height:1.2}
+    #exerciseCards.guiado .ex-chip-main{background:var(--gh-grad);color:#1c1608;border-color:transparent;font-weight:900}
+    #exerciseCards.guiado .ex-sec-lbl{display:block;margin:12px 0 5px;font-size:9.5px;font-weight:900;
+      letter-spacing:1.2px;text-transform:uppercase;color:var(--accent)}
+    #exerciseCards.guiado .ex-last{font-size:12.5px;color:var(--text);margin:0;padding:10px 12px;
+      border:1px solid var(--line);border-radius:12px;background:#0d1511;line-height:1.45}
+    #exerciseCards.guiado .ex-last:empty::before{content:'Sem registro anterior para este exercício.';color:var(--muted);opacity:.8}
+    #exerciseCards.guiado .ex-target{margin:0;padding:10px;border:1px solid var(--line);border-radius:14px;
+      background:#0d1511;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+    #exerciseCards.guiado .ex-target .field{min-width:0}
+    #exerciseCards.guiado .ex-target .field label{font-size:10px}
+    #exerciseCards.guiado .ex-target input,#exerciseCards.guiado .ex-target select{min-height:42px;font-size:15px}
+    #exerciseCards.guiado .ex-target .ex-timer{grid-column:span 4;min-height:46px;font-weight:900;font-size:13px}
+    #exerciseCards.guiado .ex-calc{margin:0;padding:10px 12px;border:1px solid #2c4436;border-radius:12px;
+      background:#101c15;font-size:12px;line-height:1.5}
+    #exerciseCards.guiado .set-rows{display:grid;gap:8px;margin-top:0;padding:10px;border:1px solid var(--line);
+      border-radius:14px;background:#0d1511}
+    #exerciseCards.guiado .set-row{padding:9px;border-radius:12px}
+    #exerciseCards.guiado .set-row input{min-height:42px}
+    #exerciseCards.guiado .set-row .check{min-height:42px;padding-bottom:0;font-size:12px;font-weight:700;color:var(--text)}
+    #exerciseCards.guiado .set-row .s-done{width:22px;height:22px}
+    #exerciseCards.guiado .ex-foot{flex-wrap:wrap;margin-top:10px}
+    #exerciseCards.guiado .ex-foot .actions{width:100%;display:flex;gap:6px;flex-wrap:wrap}
+    #exerciseCards.guiado .ex-foot .actions .btn{flex:1;min-height:42px}
+    #exerciseCards.guiado .ex-volume{font-size:11.5px;margin:4px 0 0;width:100%;text-align:right}
+    #exerciseCards.guiado .ex-sensor{margin-top:10px}
+    #exerciseCards.guiado .ex-note{margin-top:0;min-height:46px;border-radius:12px}
+    #session .aula-nav{gap:8px;margin:12px 0}
+    #session .aula-nav #aulaPrev,#session .aula-nav #aulaNext{min-height:50px;font-size:14px;font-weight:900;border-radius:14px}
+    #session .aula-nav #aulaNext{flex:2 1 0;background:var(--gh-grad);color:#1c1608;border-color:transparent;box-shadow:0 8px 22px #d8a93d2e}
+    #session .aula-nav #aulaPrev{flex:1 1 0}
+    .aula-prox-body{display:flex;align-items:center;gap:10px;margin-top:5px}
+    .aula-prox-gif{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line);
+      background:#0b110d;flex:0 0 auto}
+    .aula-prox-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+    .gif-modal-box{width:min(100%,560px);text-align:center}
+    .gif-modal-stage{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#1c2a22,#0b110d);
+      border:1px solid var(--line);border-radius:16px;padding:10px}
+    .gif-modal-stage img{max-width:100%;max-height:65vh;border-radius:10px}
+    @media(max-width:620px){
+      #exerciseCards.guiado .ex-card.atual{padding:11px;border-radius:16px}
+      #exerciseCards.guiado .ex-exec-hero{grid-template-columns:118px minmax(0,1fr);gap:10px}
+      #exerciseCards.guiado .ex-gif-stage{min-height:118px;border-radius:13px}
+      #exerciseCards.guiado .ex-gif{max-height:150px}
+      #exerciseCards.guiado .ex-head .ex-name{font-size:15px;padding:7px 8px}
+      #exerciseCards.guiado .ex-target{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #exerciseCards.guiado .ex-target .ex-timer{grid-column:span 2}
+      #exerciseCards.guiado .ex-gif-zoom{font-size:10.5px;min-height:34px}
+    }
+</style>
 </head>
 <body>
 
@@ -1036,6 +1138,11 @@
         <div id="sessionSync" class="sync-bar" hidden>
           <span id="sessionSyncText"></span>
           <button class="btn small" type="button" id="sessionSyncBtn">↻ Recarregar da ficha</button>
+        </div>
+        <div class="aula-prog" id="aulaProg" hidden>
+          <div class="aula-prog-top"><span id="aulaProgTxt">—</span><b id="aulaProgPct">0%</b></div>
+          <div class="aula-prog-bar"><i id="aulaProgBar"></i></div>
+          <div class="aula-prog-sub" id="aulaProgSub"></div>
         </div>
         <div id="exerciseCards" class="guiado"></div>
         <div class="aula-nav" id="aulaNav" hidden>
@@ -1618,6 +1725,12 @@
     <button class="btn danger" type="button" id="timerStop">Parar</button>
   </div>
 </div>
+
+<div class="modal" id="gifModal"><div class="modal-box gif-modal-box">
+  <div class="modal-head"><h2 id="gifModalTitle">Demonstração do exercício</h2><button class="close" type="button" data-gif-close aria-label="Fechar">&times;</button></div>
+  <div class="gif-modal-stage"><img id="gifModalImg" alt="Demonstração do exercício"></div>
+  <p class="hint" style="margin:10px 0 0">GIF demonstrativo do movimento · exercises-dataset (Gym visual)</p>
+</div></div>
 
 <div class="save-warn" id="saveWarn" hidden role="alert">
   <span id="saveWarnTxt"></span>
@@ -3463,6 +3576,239 @@
       ? `Última vez (${dateFmt(lp.date)}): ${fmt(lp.load)} kg × ${lp.reps.join('/')}${lp.rir.some(r => r >= 0) ? ` · RIR ${lp.rir.join('/')}` : ''}`
       : '';
   }
+  /* ---------- CATALOGO DE GIFS DEMONSTRATIVOS ----------
+     Fonte: AcamTech/exercises-dataset (videos/*.gif, 180x180, media © Gym visual)
+     https://github.com/AcamTech/exercises-dataset — URLs diretas HTTPS no raw.githubusercontent.com (CORS *).
+     O app e offline: se a imagem nao carregar, mostra um placeholder discreto sem quebrar a aula. */
+  const EX_GIF_BASE = 'https://raw.githubusercontent.com/AcamTech/exercises-dataset/main/';
+  const EX_GIF = {
+    'supino reto barra':'videos/0025-EIeI8Vf.gif',
+    'supino reto com barra':'videos/0025-EIeI8Vf.gif',
+    'supino reto':'videos/0025-EIeI8Vf.gif',
+    'supino barra':'videos/0025-EIeI8Vf.gif',
+    'supino inclinado halteres':'videos/0314-ns0SIbU.gif',
+    'supino inclinado com halteres':'videos/0314-ns0SIbU.gif',
+    'supino inclinado barra':'videos/0047-3TZduzM.gif',
+    'supino inclinado':'videos/0314-ns0SIbU.gif',
+    'supino declinado':'videos/0033-GrO65fd.gif',
+    'supino convergente':'videos/0577-T0yTjgW.gif',
+    'supino maquina':'videos/0577-T0yTjgW.gif',
+    'supino horizontal maquina':'videos/0577-T0yTjgW.gif',
+    'supino smith':'videos/0748-trqKQv2.gif',
+    'supino':'videos/0025-EIeI8Vf.gif',
+    'peck deck':'videos/0308-yz9nUhF.gif',
+    'crucifixo':'videos/0308-yz9nUhF.gif',
+    'crossover':'videos/1269-UKWTJWR.gif',
+    'cross over':'videos/1269-UKWTJWR.gif',
+    'flexao':'videos/0662-I4hDWkc.gif',
+    'remada curvada':'videos/0027-eZyBC3j.gif',
+    'remada baixa':'videos/0861-fUBheHs.gif',
+    'remada unilateral':'videos/0292-C0MA9bC.gif',
+    'remada cavalinho':'videos/1349-BgljGjd.gif',
+    'remada articulada':'videos/0588-IGjKj1v.gif',
+    'remada maquina':'videos/0588-IGjKj1v.gif',
+    'remada apoiada':'videos/0588-IGjKj1v.gif',
+    'remada':'videos/0027-eZyBC3j.gif',
+    'puxada frente':'videos/2330-LEprlgG.gif',
+    'puxada frontal':'videos/2330-LEprlgG.gif',
+    'puxada alta':'videos/2330-LEprlgG.gif',
+    'puxada neutra':'videos/0818-rkg41Fb.gif',
+    'puxada supinada':'videos/0673-ecpY0rH.gif',
+    'pulldown':'videos/0818-rkg41Fb.gif',
+    'puxada':'videos/2330-LEprlgG.gif',
+    'barra fixa':'videos/0652-lBDjFxJ.gif',
+    'pull up':'videos/0652-lBDjFxJ.gif',
+    'pullover':'videos/0375-9XjtHvS.gif',
+    'agachamento livre':'videos/0043-qXTaZnJ.gif',
+    'agachamento smith':'videos/0770-jFtipLl.gif',
+    'agachamento hack':'videos/0743-Qa55kX1.gif',
+    'agachamento sumo':'videos/3142-dzz6BiV.gif',
+    'agachamento':'videos/0043-qXTaZnJ.gif',
+    'hack squat':'videos/0743-Qa55kX1.gif',
+    'hack machine':'videos/0743-Qa55kX1.gif',
+    'leg press 45':'videos/0739-10Z2DXU.gif',
+    'leg press 180':'videos/0739-10Z2DXU.gif',
+    'leg press':'videos/0739-10Z2DXU.gif',
+    'extensora':'videos/0585-my33uHU.gif',
+    'cadeira extensora':'videos/0585-my33uHU.gif',
+    'mesa flexora':'videos/0586-17lJ1kr.gif',
+    'flexora deitada':'videos/0586-17lJ1kr.gif',
+    'cadeira flexora':'videos/0599-Zg3XY7P.gif',
+    'flexora sentada':'videos/0599-Zg3XY7P.gif',
+    'flexora':'videos/0599-Zg3XY7P.gif',
+    'stiff':'videos/0085-wQ2c4XD.gif',
+    'terra romeno':'videos/0085-wQ2c4XD.gif',
+    'deadlift romeno':'videos/0085-wQ2c4XD.gif',
+    'romeno':'videos/0085-wQ2c4XD.gif',
+    'levantamento terra':'videos/0032-ila4NZS.gif',
+    'terra':'videos/0032-ila4NZS.gif',
+    'deadlift':'videos/0032-ila4NZS.gif',
+    'elevacao pelvica':'videos/1409-qKBpF7I.gif',
+    'ponte gluteo':'videos/1409-qKBpF7I.gif',
+    'glute bridge':'videos/1409-qKBpF7I.gif',
+    'hip thrust':'videos/3236-Pjbc0Kt.gif',
+    'abdutora':'videos/0597-CHpahtl.gif',
+    'abducao':'videos/0597-CHpahtl.gif',
+    'adutora':'videos/0598-oHsrypV.gif',
+    'aducao':'videos/0598-oHsrypV.gif',
+    'panturrilha em pe':'videos/1372-8ozhUIZ.gif',
+    'panturrilha smith':'videos/1372-8ozhUIZ.gif',
+    'panturrilha no leg press':'videos/1391-ykHcWme.gif',
+    'panturrilha leg':'videos/1391-ykHcWme.gif',
+    'panturrilha sentado':'videos/0594-bOOdeyc.gif',
+    'panturrilha sentada':'videos/0594-bOOdeyc.gif',
+    'panturrilha':'videos/1372-8ozhUIZ.gif',
+    'desenvolvimento halteres':'videos/0405-znQUdHY.gif',
+    'desenvolvimento militar':'videos/0405-znQUdHY.gif',
+    'desenvolvimento maquina':'videos/0603-67n3r98.gif',
+    'desenvolvimento articulado':'videos/0603-67n3r98.gif',
+    'desenvolvimento ombro':'videos/0405-znQUdHY.gif',
+    'desenvolvimento':'videos/0405-znQUdHY.gif',
+    'elevacao lateral':'videos/0334-DsgkuIt.gif',
+    'elevacao frontal':'videos/0310-3eGE2JC.gif',
+    'face pull':'videos/0202-yUdIGNs.gif',
+    'crucifixo inverso':'videos/0993-sTfvVsG.gif',
+    'reverse fly':'videos/0993-sTfvVsG.gif',
+    'encolhimento':'videos/0406-NJzBsGJ.gif',
+    'rosca direta':'videos/1629-faHKVkK.gif',
+    'rosca w':'videos/1629-faHKVkK.gif',
+    'rosca barra':'videos/1629-faHKVkK.gif',
+    'rosca alternada':'videos/0285-BU15nH4.gif',
+    'rosca martelo':'videos/0313-slDvUAU.gif',
+    'rosca scott':'videos/0070-qOgPVf6.gif',
+    'rosca banco scott':'videos/0070-qOgPVf6.gif',
+    'rosca concentrada':'videos/2414-vsMcDi9.gif',
+    'rosca inversa':'videos/0081-4LIG9xr.gif',
+    'rosca':'videos/1629-faHKVkK.gif',
+    'triceps corda':'videos/0201-3ZflifB.gif',
+    'triceps polia':'videos/0201-3ZflifB.gif',
+    'triceps pulley':'videos/0201-3ZflifB.gif',
+    'triceps testa':'videos/0061-iZop9xO.gif',
+    'triceps frances':'videos/0061-iZop9xO.gif',
+    'mergulho':'videos/0251-9WTm7dq.gif',
+    'triceps':'videos/0201-3ZflifB.gif',
+    'prancha lateral':'videos/3544-5VXmnV5.gif',
+    'prancha':'videos/0464-CosupLu.gif',
+    'abdominal infra':'videos/0872-nCU1Ekp.gif',
+    'abdominal polia':'videos/0175-WW95auq.gif',
+    'abdominal banco declinado':'videos/0282-QLL2gdc.gif',
+    'abdominal banco':'videos/0282-QLL2gdc.gif',
+    'abdominal maquina':'videos/0175-WW95auq.gif',
+    'abdominal lateral':'videos/0635-QUDd8WS.gif',
+    'abdominal':'videos/0274-TFqbd8t.gif',
+    'crunch':'videos/0274-TFqbd8t.gif',
+    'elevacao de pernas':'videos/0472-I3tsCnC.gif',
+    'elevacao pernas':'videos/0472-I3tsCnC.gif',
+    'afundo smith':'videos/0099-gGNQmVt.gif',
+    'afundo':'videos/0336-RRWFUcw.gif',
+    'avanco':'videos/0336-RRWFUcw.gif',
+    'passada':'videos/0336-RRWFUcw.gif',
+    'bulgaro':'videos/0099-gGNQmVt.gif',
+    'split squat':'videos/0099-gGNQmVt.gif',
+    'step up':'videos/0431-aXtJhlg.gif',
+    'coice':'videos/0860-HEJ6DIX.gif',
+    'kickback':'videos/0860-HEJ6DIX.gif',
+    'good morning':'videos/0044-XlZ4lAC.gif',
+    'back extension':'videos/0573-rUXfn3R.gif',
+    'extensao de coluna':'videos/0573-rUXfn3R.gif',
+    'pallof':'videos/0979-9pa4H5m.gif',
+    'dead bug':'videos/0276-iny3m5y.gif',
+    'pull through':'videos/0196-OM46QHm.gif',
+    'cardio':'videos/3666-rjiM4L3.gif',
+    'esteira':'videos/3666-rjiM4L3.gif',
+    'caminhada':'videos/3666-rjiM4L3.gif',
+    'bike':'videos/2138-H1PESYI.gif',
+    'bicicleta':'videos/2138-H1PESYI.gif'
+  };
+  let _gifKeys = null;
+  function gifFor(name){
+    const n = noAccent(name).replace(/[^a-z0-9]+/g,' ').trim();
+    if (!n) return '';
+    if (EX_GIF[n]) return EX_GIF[n];
+    if (!_gifKeys) _gifKeys = Object.keys(EX_GIF).sort((a,b) => b.length - a.length);
+    for (const k of _gifKeys){ if (n.includes(k)) return EX_GIF[k]; }
+    return '';
+  }
+  function paintGif(card, load){
+    const img = card && card.querySelector('.ex-gif');
+    if (!img) return;
+    const fb = card.querySelector('.ex-gif-fb');
+    const zoom = card.querySelector('.ex-gif-zoom');
+    const name = card.querySelector('.ex-name').value.trim();
+    const rel = gifFor(name);
+    const url = rel ? EX_GIF_BASE + rel : '';
+    card.dataset.gif = url;
+    const tx = fb ? fb.querySelector('.ex-gif-fb-tx') : null;
+    if (tx) tx.textContent = name || 'Exercício sem nome';
+    if (!url){
+      img.hidden = true; img.removeAttribute('src'); delete img.dataset.src; delete img.dataset.loaded;
+      if (fb) fb.hidden = false;
+      if (zoom) zoom.hidden = true;
+      return;
+    }
+    if (img.dataset.src === url){
+      if (load && !img.dataset.loaded && img.src) img.src = url;
+      return;
+    }
+    img.dataset.src = url; delete img.dataset.loaded;
+    img.hidden = false; if (fb) fb.hidden = true; if (zoom) zoom.hidden = true;
+    img.onload = () => {
+      img.dataset.loaded = '1'; img.hidden = false;
+      if (fb) fb.hidden = true; if (zoom) zoom.hidden = false;
+    };
+    img.onerror = () => {
+      delete img.dataset.loaded; img.hidden = true;
+      if (fb) fb.hidden = false; if (zoom) zoom.hidden = true;
+    };
+    img.src = url;
+  }
+  function paintExec(card){
+    const box = card && card.querySelector('.ex-presc');
+    if (!box) return;
+    const sets = num(card.querySelector('.ex-sets').value) || 0;
+    const rMin = num(card.querySelector('.ex-reps-min').value) || 0;
+    const rMax = num(card.querySelector('.ex-reps-max').value) || rMin;
+    const rir = card.querySelector('.ex-rir').value;
+    const rest = num(card.querySelector('.ex-rest').value) || 0;
+    const load = num(card.querySelector('.ex-load').value) || 0;
+    const tech = techOf(card.querySelector('.ex-method').value);
+    const reps = rMin ? (rMax && rMax !== rMin ? `${rMin}–${rMax}` : `${rMin}`) : '—';
+    const chips = [
+      `<span class="ex-chip ex-chip-main">${sets || '—'} séries × ${reps} reps</span>`,
+      `<span class="ex-chip">RIR ${rir !== '' ? esc(rir) : '—'}</span>`,
+      `<span class="ex-chip">⏱ ${rest ? rest + 's' : '—'}</span>`,
+      `<span class="ex-chip">Carga alvo ${load ? fmt(load) + ' kg' : '—'}</span>`
+    ];
+    box.innerHTML = chips.join('');
+    const pill = card.querySelector('.ex-tech-pill');
+    if (pill) pill.textContent = tech.label;
+  }
+  function openGifModal(url, title){
+    const m = $('#gifModal'); if (!m) return;
+    const img = $('#gifModalImg'); if (img) img.src = url;
+    const t = $('#gifModalTitle'); if (t) t.textContent = title || 'Demonstração do exercício';
+    m.classList.add('open');
+  }
+  function closeGifModal(){
+    const m = $('#gifModal'); if (!m) return;
+    m.classList.remove('open');
+    const img = $('#gifModalImg'); if (img) img.removeAttribute('src');
+  }
+  document.addEventListener('click', e => {
+    const zoomBtn = e.target.closest('.ex-gif-zoom');
+    const stage = e.target.closest('.ex-gif-stage');
+    if ((zoomBtn || stage) && e.target.closest('#exerciseCards.guiado')){
+      const card = (zoomBtn || stage).closest('.ex-card');
+      const img = card && card.querySelector('.ex-gif');
+      if (img && img.dataset.loaded === '1' && img.naturalWidth > 0){
+        openGifModal(img.src, card.querySelector('.ex-name').value.trim());
+      }
+      return;
+    }
+    if (e.target.closest('[data-gif-close]') || e.target.id === 'gifModal') closeGifModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGifModal(); });
+
   function exCard(data){
     data = data || {};
     const setArr = Array.isArray(data.sets) ? data.sets : [];
@@ -3474,15 +3820,35 @@
     card.className = 'ex-card' + (tech.blocks ? ' tech-blocks' : '');
     card.dataset.student = data.studentId || '';
     card.innerHTML = `
-      <div class="ex-head">
-        <input class="ex-name" placeholder="Nome do exercício" value="${esc(data.name || '')}">
-        <button class="remove ex-del" type="button" title="Remover exercício">×</button>
+      <div class="ex-exec-hero">
+        <div class="ex-gif-wrap">
+          <div class="ex-gif-stage">
+            <img class="ex-gif" alt="" loading="lazy" decoding="async">
+            <div class="ex-gif-fb" hidden><span class="ex-gif-fb-ic">🏋️</span><span class="ex-gif-fb-tx"></span></div>
+          </div>
+          <button class="ex-gif-zoom" type="button" hidden>⤢ Ampliar</button>
+        </div>
+        <div class="ex-exec-info">
+          <div class="ex-exec-pos">
+            <span class="ex-pos-txt">Exercício</span>
+            <span class="ex-tech-pill"></span>
+            <span class="ex-pos-prog"></span>
+          </div>
+          <div class="ex-head">
+            <input class="ex-name" placeholder="Nome do exercício" value="${esc(data.name || '')}">
+            <button class="remove ex-del" type="button" title="Remover exercício">×</button>
+          </div>
+          <div class="ex-tech">
+            <div class="field"><label>Técnica / periodização do exercício</label>
+              <select class="ex-method">${TECHNIQUES.map(t => `<option value="${t.id}"${t.id === (data.method || '') ? ' selected' : ''}>${t.label}</option>`).join('')}</select></div>
+            <span class="tech-hint"></span>
+          </div>
+          <div class="ex-presc"></div>
+        </div>
       </div>
-      <div class="ex-tech">
-        <div class="field"><label>Técnica / periodização do exercício</label>
-          <select class="ex-method">${TECHNIQUES.map(t => `<option value="${t.id}"${t.id === (data.method || '') ? ' selected' : ''}>${t.label}</option>`).join('')}</select></div>
-        <span class="tech-hint"></span>
-      </div>
+      <div class="ex-sec-lbl">Última vez</div>
+      <div class="ex-last"></div>
+      <div class="ex-sec-lbl">Prescrição &amp; ajustes</div>
       <div class="ex-target">
         <div class="field"><label>Séries</label><input class="ex-sets" type="number" min="1" value="${plannedSets}"></div>
         <div class="field"><label>Reps mín</label><input class="ex-reps-min" type="number" min="1" value="${rMin}"></div>
@@ -3492,7 +3858,9 @@
         <div class="field"><label>Descanso (s)</label><input class="ex-rest" type="number" min="0" value="${num(data.rest) || tech.rest}"></div>
         <button class="btn small ex-timer" type="button">⏱ Descanso</button>
       </div>
+      <div class="ex-sec-lbl">Cargas calculadas</div>
       <div class="ex-calc"></div>
+      <div class="ex-sec-lbl">Séries</div>
       <div class="set-rows"></div>
       <div class="ex-foot">
         <div class="actions">
@@ -3503,7 +3871,7 @@
         <span class="ex-volume muted"></span>
       </div>
       <div class="ex-sensor s-none"></div>
-      <div class="ex-last"></div>
+      <div class="ex-sec-lbl">Observações</div>
       <input class="ex-note" placeholder="Observações (técnica, dor, ajuste...)" value="${esc(data.note || '')}">`;
     const rows = card.querySelector('.set-rows');
     const source = setArr.length ? setArr : makeSets(Object.assign({}, data, {setsPlanned: plannedSets, repsMin: rMin, repsMax: rMax}));
@@ -3569,10 +3937,17 @@
     const loadAlvo = card.querySelector('.ex-load');
     loadAlvo.addEventListener('input', () => aplicarCargaAlvo(card));
     loadAlvo.addEventListener('change', () => aplicarCargaAlvo(card));
-    card.querySelector('.ex-name').addEventListener('change', () => paintLast(card));
+    const nameInp = card.querySelector('.ex-name');
+    nameInp.addEventListener('change', () => { paintLast(card); paintGif(card, true); paintExec(card); });
+    nameInp.addEventListener('input', () => { paintGif(card, false); paintExec(card); });
+    methodSel.addEventListener('change', () => paintExec(card));
+    card.addEventListener('input', () => paintExec(card));
+    card.addEventListener('change', () => paintExec(card));
     rows.addEventListener('input', () => updateVolume(card));
     paintLast(card);
     exCalcPaint(card);
+    paintGif(card, true);
+    paintExec(card);
     updateVolume(card);
     return card;
   }
@@ -3642,8 +4017,31 @@
   function aulaCards(){ return $$('#exerciseCards .ex-card'); }
   function aulaPresc(d){
     return [ d.setsPlanned ? `${d.setsPlanned} séries` : '',
-      (d.repsMin && d.repsMax) ? `${d.repsMin}–${d.repsMax} reps` : '',
+      (d.repsMin && d.repsMax) ? (d.repsMin === d.repsMax ? `${d.repsMin} reps` : `${d.repsMin}–${d.repsMax} reps`) : '',
+      (d.rir !== '' && d.rir !== null && d.rir !== undefined) ? `RIR ${d.rir}` : '',
+      d.load ? `carga ${fmt(d.load)} kg` : '',
       d.rest ? `descanso ${d.rest}s` : '' ].filter(Boolean).join(' · ');
+  }
+  function aulaPaintProgress(cards){
+    const prog = $('#aulaProg'); if (!prog) return;
+    if (!cards.length){ prog.hidden = true; return; }
+    prog.hidden = false;
+    let total = 0, done = 0, exDone = 0;
+    cards.forEach(c => {
+      const work = [...c.querySelectorAll('.set-row')].filter(r => rowKind(r) === 'trabalho');
+      const feitas = work.filter(r => r.querySelector('.s-done').checked).length;
+      total += work.length; done += feitas;
+      if (work.length && feitas === work.length) exDone++;
+    });
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const t = $('#aulaProgTxt');
+    if (t) t.innerHTML = `Exercício <b>${aulaIdx + 1}</b> de ${cards.length} · ${exDone}/${cards.length} concluído(s)`;
+    const p = $('#aulaProgPct'); if (p) p.textContent = pct + '%';
+    const bar = $('#aulaProgBar'); if (bar) bar.style.width = pct + '%';
+    const sub = $('#aulaProgSub');
+    if (sub) sub.textContent = total
+      ? `${done}/${total} séries de trabalho feitas · ${Math.max(0, cards.length - exDone)} exercício(s) restante(s)`
+      : 'Sem séries de trabalho — adicione séries para acompanhar o progresso.';
   }
   function aulaPaintNav(){
     const cards = aulaCards();
@@ -3651,10 +4049,18 @@
     const prox = $('#aulaProx');
     if (!nav) return;
     nav.hidden = !cards.length;
-    if (!cards.length){ if (prox) prox.hidden = true; return; }
+    if (!cards.length){ if (prox) prox.hidden = true; aulaPaintProgress(cards); return; }
     if (aulaIdx >= cards.length) aulaIdx = cards.length - 1;
     if (aulaIdx < 0) aulaIdx = 0;
-    cards.forEach((c, k) => c.classList.toggle('atual', k === aulaIdx));
+    cards.forEach((c, k) => {
+      c.classList.toggle('atual', k === aulaIdx);
+      const pos = c.querySelector('.ex-pos-txt');
+      if (pos) pos.textContent = `Exercício ${k + 1} de ${cards.length}`;
+      const work = [...c.querySelectorAll('.set-row')].filter(r => rowKind(r) === 'trabalho');
+      const feitas = work.filter(r => r.querySelector('.s-done').checked).length;
+      const pp = c.querySelector('.ex-pos-prog');
+      if (pp) pp.textContent = work.length ? `${feitas}/${work.length} séries` : '';
+    });
     const step = $('#aulaStep');
     if (step){
       const work = [...cards[aulaIdx].querySelectorAll('.set-row')].filter(r => rowKind(r) === 'trabalho');
@@ -3664,18 +4070,25 @@
     }
     const prev = $('#aulaPrev'); if (prev) prev.disabled = aulaIdx <= 0;
     const next = $('#aulaNext');
-    if (next) next.textContent = aulaIdx >= cards.length - 1 ? 'Finalizar e salvar →' : 'Próximo →';
+    if (next) next.textContent = aulaIdx >= cards.length - 1 ? 'Finalizar e salvar →' : 'Próximo exercício →';
     if (prox){
       const n = cards[aulaIdx + 1];
       if (!n){ prox.hidden = true; }
       else {
         const d = readExData(n);
+        const gif = gifFor(d.name);
         prox.hidden = false;
         prox.innerHTML = `<span class="aula-prox-lbl">A seguir · exercício ${aulaIdx + 2} de ${cards.length}</span>
-          <b>${esc(d.name || 'Exercício sem nome')}</b>
-          <span>${esc(aulaPresc(d) || '—')}</span>`;
+          <div class="aula-prox-body">
+            ${gif ? `<img class="aula-prox-gif" loading="lazy" alt="" src="${EX_GIF_BASE + gif}" onerror="this.style.display='none'">` : ''}
+            <div class="aula-prox-tx">
+              <b>${esc(d.name || 'Exercício sem nome')}</b>
+              <span>${esc(aulaPresc(d) || '—')}</span>
+            </div>
+          </div>`;
       }
     }
+    aulaPaintProgress(cards);
   }
   function aulaIr(i, scroll){
     const cards = aulaCards();
@@ -3684,7 +4097,9 @@
     aulaPaintNav();
     const c = cards[aulaIdx];
     if (c && scroll !== false){
-      try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){}
+      try { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+      c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+      setTimeout(() => c.classList.remove('flash'), 950);
     }
   }
   function aulaFinalizarSalvar(){
