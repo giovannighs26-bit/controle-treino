@@ -739,7 +739,10 @@
       .fin-hist-acts{grid-column:1 / -1;justify-content:flex-end}
       #pdfFichaBtn,#avPdfBtn,#evolPdfBtn,#finAlunoReciboPdf{flex:1 1 100%;white-space:nowrap}
     }
-</style>
+
+    .av-warn{color:#b42318;font-weight:600;margin:8px 0 0}
+    .av-warn:empty{display:none}
+  </style>
 </head>
 <body>
 
@@ -1120,7 +1123,7 @@
           <button class="btn secondary" id="avPdfBtn">📲 Enviar no WhatsApp</button>
           <button class="btn secondary" id="avImportBtn">Importar avaliações</button>
           <input type="file" id="avImportFile" accept="application/json,.json" class="hidden">
-          <button class="btn" id="avNewBtn">+ Nova avaliação</button>
+          <button type="button" class="btn" id="avNewBtn">+ Nova avaliação</button>
         </div>
       </div>
       <div class="form">
@@ -1143,8 +1146,8 @@
         </select></div>
         <div class="span3"><label for="avBirth">Nascimento</label><input type="date" id="avBirth"></div>
         <div class="span3"><label for="avAge">Idade</label><input type="number" id="avAge" min="1" max="120" placeholder="—"></div>
-        <div class="span3"><label for="avHeight">Altura (cm)</label><input type="number" id="avHeight" min="60" max="260" step="0.1" placeholder="—"></div>
-        <div class="span3"><label for="avWeight">Peso (kg)</label><input type="number" id="avWeight" min="15" max="400" step="0.1" placeholder="—"></div>
+        <div class="span3"><label for="avHeight">Altura (cm)</label><input type="text" inputmode="decimal" autocomplete="off" id="avHeight" placeholder="—"></div>
+        <div class="span3"><label for="avWeight">Peso (kg)</label><input type="text" inputmode="decimal" autocomplete="off" id="avWeight" placeholder="—"></div>
         <div class="span3"><label for="avBmi">IMC</label><input id="avBmi" readonly placeholder="—"></div>
         <div class="span3"><label for="avBmiClass">Classificação</label><input id="avBmiClass" readonly placeholder="—"></div>
       </div>
@@ -1159,18 +1162,18 @@
       <h3 style="margin-top:18px">Composição corporal</h3>
       <div class="form">
         <div class="span3"><label for="avBfCalc">% gordura calculado</label><input id="avBfCalc" readonly placeholder="—"><div class="av-src" id="avBfCalcSrc"></div></div>
-        <div class="span3"><label for="avBfInf">% gordura informado</label><input type="number" id="avBfInf" min="0" max="70" step="0.1" placeholder="—"></div>
+        <div class="span3"><label for="avBfInf">% gordura informado</label><input type="text" inputmode="decimal" autocomplete="off" id="avBfInf" placeholder="—"></div>
         <div class="span3"><label for="avFatMass">Massa gorda (kg)</label><input id="avFatMass" readonly placeholder="—"></div>
         <div class="span3"><label for="avLeanMass">Massa magra (kg)</label><input id="avLeanMass" readonly placeholder="—"></div>
         <div class="span6"><label for="avExaminer">Avaliador</label><input id="avExaminer" maxlength="80" placeholder="—"></div>
         <div class="span6"><label for="avNotes">Observações</label><input id="avNotes" maxlength="200" placeholder="—"></div>
       </div>
-      <p class="hint" id="avFormWarn"></p>
+      <p class="hint av-warn" id="avFormWarn" role="alert" aria-live="polite"></p>
 
       <div class="actions" style="margin-top:16px">
-        <button class="btn" id="avSaveBtn">Salvar avaliação</button>
-        <button class="btn ghost" id="avCancelBtn">Cancelar</button>
-        <button class="btn danger hidden" id="avDeleteBtn">Excluir</button>
+        <button type="button" class="btn" id="avSaveBtn">Salvar avaliação</button>
+        <button type="button" class="btn ghost" id="avCancelBtn">Cancelar</button>
+        <button type="button" class="btn danger hidden" id="avDeleteBtn">Excluir</button>
       </div>
     </article>
 
@@ -6575,8 +6578,17 @@ ${corpo}
   function avList(){ if (!Array.isArray(state.assessments)) state.assessments = []; return state.assessments; }
   function avNum(v){
     if (v === '' || v === null || v === undefined) return null;
-    const n = Number(String(v).trim().replace(',', '.'));
+    let s = String(v).trim();
+    if (!s) return null;
+    /* aceita virgula decimal (82,5) e separador de milhar (1.234,5) */
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    const n = Number(s);
     return Number.isFinite(n) ? n : null;
+  }
+  /* medida/dobra zero em dados importados significa "vazio" */
+  function avPos(v){
+    const n = avNum(v);
+    return n !== null && n > 0 ? n : null;
   }
   function avBlank(studentId){
     return { id: uid(), studentId: studentId || null, date: today(), sex: '', birthDate: '', age: null,
@@ -6657,8 +6669,9 @@ ${corpo}
     if (a.height !== null && (a.height < 60 || a.height > 260)) e.push('altura fora da faixa (60–260 cm)');
     if (a.weight !== null && (a.weight < 15 || a.weight > 400)) e.push('peso fora da faixa (15–400 kg)');
     if (a.age !== null && (a.age < 1 || a.age > 120)) e.push('idade fora da faixa (1–120)');
-    AV_MEASURES.forEach(([k, label]) => { const v = avNum(a.measures[k]); if (v !== null && (v <= 0 || v > 300)) e.push(label + ' fora da faixa'); });
-    AV_FOLDS.forEach(([k, label]) => { const v = avNum(a.folds[k]); if (v !== null && (v <= 0 || v > 120)) e.push('dobra ' + label + ' fora da faixa'); });
+    const ms = a.measures || {}, fs = a.folds || {};
+    AV_MEASURES.forEach(([k, label]) => { const v = avNum(ms[k]); if (v !== null && (v <= 0 || v > 300)) e.push(label + ' fora da faixa'); });
+    AV_FOLDS.forEach(([k, label]) => { const v = avNum(fs[k]); if (v !== null && (v <= 0 || v > 120)) e.push('dobra ' + label + ' fora da faixa'); });
     if (a.bodyFatInformed !== null && (a.bodyFatInformed < 0 || a.bodyFatInformed > 70)) e.push('% gordura informado fora da faixa (0–70)');
     return e;
   }
@@ -6778,23 +6791,24 @@ ${corpo}
     $('#avPhotoAngle').innerHTML = angleOpts;
     $('#avCmpAngle').innerHTML = angleOpts;
     $('#avMeasures').innerHTML = AV_MEASURES.map(([k, label]) =>
-      `<div class="span3"><label for="avm_${k}">${esc(label)} (cm)</label><input type="number" id="avm_${k}" min="0" max="300" step="0.1" placeholder="—"></div>`).join('');
+      `<div class="span3"><label for="avm_${k}">${esc(label)} (cm)</label><input type="text" inputmode="decimal" autocomplete="off" id="avm_${k}" placeholder="—"></div>`).join('');
     $('#avFolds').innerHTML = AV_FOLDS.map(([k, label]) =>
-      `<div class="span3"><label for="avf_${k}">${esc(label)} (mm)</label><input type="number" id="avf_${k}" min="0" max="120" step="0.1" placeholder="—"></div>`).join('');
+      `<div class="span3"><label for="avf_${k}">${esc(label)} (mm)</label><input type="text" inputmode="decimal" autocomplete="off" id="avf_${k}" placeholder="—"></div>`).join('');
   }
   function avReadForm(){
     const a = avCurrent; if (!a) return null;
-    a.date = $('#avDate').value || '';
-    a.sex = $('#avSex').value || '';
-    a.birthDate = $('#avBirth').value || '';
-    a.age = avNum($('#avAge').value);
-    a.height = avNum($('#avHeight').value);
-    a.weight = avNum($('#avWeight').value);
-    a.bodyFatInformed = avNum($('#avBfInf').value);
-    a.examiner = $('#avExaminer').value.trim();
-    a.notes = $('#avNotes').value.trim();
-    a.measures = {}; AV_MEASURES.forEach(([k]) => { a.measures[k] = avNum($('#avm_' + k).value); });
-    a.folds = {}; AV_FOLDS.forEach(([k]) => { a.folds[k] = avNum($('#avf_' + k).value); });
+    const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    a.date = gv('avDate') || '';
+    a.sex = gv('avSex') || '';
+    a.birthDate = gv('avBirth') || '';
+    a.age = avNum(gv('avAge'));
+    a.height = avNum(gv('avHeight'));
+    a.weight = avNum(gv('avWeight'));
+    a.bodyFatInformed = avNum(gv('avBfInf'));
+    a.examiner = String(gv('avExaminer')).trim();
+    a.notes = String(gv('avNotes')).trim();
+    a.measures = {}; AV_MEASURES.forEach(([k]) => { a.measures[k] = avPos(gv('avm_' + k)); });
+    a.folds = {}; AV_FOLDS.forEach(([k]) => { a.folds[k] = avPos(gv('avf_' + k)); });
     return a;
   }
   function avFillForm(a){
@@ -6807,8 +6821,8 @@ ${corpo}
     $('#avBfInf').value = a.bodyFatInformed === null || a.bodyFatInformed === undefined ? '' : a.bodyFatInformed;
     $('#avExaminer').value = a.examiner || '';
     $('#avNotes').value = a.notes || '';
-    AV_MEASURES.forEach(([k]) => { const v = (a.measures || {})[k]; $('#avm_' + k).value = v === null || v === undefined ? '' : v; });
-    AV_FOLDS.forEach(([k]) => { const v = (a.folds || {})[k]; $('#avf_' + k).value = v === null || v === undefined ? '' : v; });
+    AV_MEASURES.forEach(([k]) => { const v = (a.measures || {})[k]; const el = $('#avm_' + k); if (el) el.value = v === null || v === undefined || v === 0 ? '' : v; });
+    AV_FOLDS.forEach(([k]) => { const v = (a.folds || {})[k]; const el = $('#avf_' + k); if (el) el.value = v === null || v === undefined || v === 0 ? '' : v; });
     avLive();
   }
   function avResultsSource(){
@@ -7102,6 +7116,17 @@ ${corpo}
   }
 
   /* ---- ações ---- */
+  function avShowWarn(msg){
+    const el = $('#avFormWarn');
+    if (!el) return;
+    el.textContent = msg || '';
+    if (msg){
+      el.style.display = 'block';
+      try { el.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e){}
+    } else {
+      el.style.display = '';
+    }
+  }
   function avNew(){
     if (!avStudentId) return notify('Selecione um aluno.', true);
     const last = avLatest(avStudentId);
@@ -7111,6 +7136,7 @@ ${corpo}
     $('#avFormCard').hidden = false;
     $('#avFormTitle').textContent = 'Nova avaliação';
     $('#avDeleteBtn').classList.add('hidden');
+    avShowWarn('');
     avFillForm(avCurrent);
     $('#avFormCard').scrollIntoView({behavior: 'smooth', block: 'start'});
   }
@@ -7121,6 +7147,7 @@ ${corpo}
     $('#avFormCard').hidden = false;
     $('#avFormTitle').textContent = 'Editar avaliação de ' + dateFmt(a.date);
     $('#avDeleteBtn').classList.remove('hidden');
+    avShowWarn('');
     avFillForm(avCurrent);
     $('#avFormCard').scrollIntoView({behavior: 'smooth', block: 'start'});
     renderAvHistory();
@@ -7138,36 +7165,58 @@ ${corpo}
     save(); notify('Avaliação excluída.');
   }
   function avSave(){
-    if (!avCurrent) return;
-    const a = avReadForm();
-    const errs = avValidate(a);
-    if (errs.length){ $('#avFormWarn').textContent = 'Corrija: ' + errs.join('; ') + '.'; return notify('Verifique os campos.', true); }
-    $('#avFormWarn').textContent = '';
-    const dup = avList().find(x => x.studentId === a.studentId && x.date === a.date && x.id !== a.id);
-    if (dup){
-      let seguir = false;
-      try {
-        seguir = confirm(`Já existe uma avaliação deste aluno em ${dateFmt(a.date)}.\n\nSalvar mesmo assim (ficará uma segunda avaliação na mesma data)?`);
-      } catch (e){ seguir = false; }
-      if (!seguir){
-        notify('Salvamento cancelado — já existe avaliação nessa data. Toque em Editar na lista para alterar a existente.', true);
-        const aviso = $('#avFormWarn');
-        if (aviso) aviso.textContent = `Já existe avaliação em ${dateFmt(a.date)}. Edite a existente ou mude a data para salvar uma nova.`;
-        return;
+    try {
+      if (!avCurrent){
+        avShowWarn('Abra uma avaliação antes de salvar.');
+        notify('Nenhuma avaliação aberta para salvar.', true);
+        return false;
       }
+      const a = avReadForm();
+      if (!a) throw new Error('formulário indisponível');
+      const errs = avValidate(a);
+      if (errs.length){
+        avShowWarn('Corrija: ' + errs.join('; ') + '.');
+        notify('Verifique os campos.', true);
+        return false;
+      }
+      avShowWarn('');
+      const dup = avList().find(x => x.studentId === a.studentId && x.date === a.date && x.id !== a.id);
+      if (dup){
+        let seguir = false;
+        try {
+          seguir = confirm(`Já existe uma avaliação deste aluno em ${dateFmt(a.date)}.\n\nSalvar mesmo assim (ficará uma segunda avaliação na mesma data)?`);
+        } catch (e){ seguir = false; }
+        if (!seguir){
+          notify('Salvamento cancelado — já existe avaliação nessa data. Toque em Editar na lista para alterar a existente.', true);
+          avShowWarn(`Já existe avaliação em ${dateFmt(a.date)}. Edite a existente ou mude a data para salvar uma nova.`);
+          return false;
+        }
+      }
+      a.updatedAt = new Date().toISOString();
+      if (avEditing){
+        const i = avList().findIndex(x => x.id === avEditing);
+        if (i >= 0) state.assessments[i] = a; else avList().push(a);
+      } else {
+        /* se uma tentativa anterior falhou (ex.: sem espaço), nao duplica:
+           substitui o registro que ja esta na memoria com o mesmo id */
+        const i = a.id ? avList().findIndex(x => x.id === a.id) : -1;
+        if (i >= 0) state.assessments[i] = a;
+        else {
+          if (!a.id || avFind(a.id)) a.id = uid();
+          avList().push(a);
+        }
+      }
+      const wasNew = !avEditing;
+      if (!save()) return false;           /* nao fecha o formulario se nao gravou */
+      avCloseForm();
+      notify(wasNew ? 'Avaliação registrada.' : 'Avaliação atualizada.');
+      return true;
+    } catch (err){
+      const msg = (err && err.message) ? err.message : 'erro desconhecido';
+      avShowWarn('Não foi possível salvar a avaliação: ' + msg + '.');
+      notify('Erro ao salvar a avaliação.', true);
+      return false;
     }
-    a.updatedAt = new Date().toISOString();
-    if (avEditing){
-      const i = avList().findIndex(x => x.id === avEditing);
-      if (i >= 0) state.assessments[i] = a; else avList().push(a);
-    } else {
-      if (!a.id || avFind(a.id)) a.id = uid();
-      avList().push(a);
-    }
-    const wasNew = !avEditing;
-    if (!save()) return;                 /* nao fecha o formulario se nao gravou */
-    avCloseForm();
-    notify(wasNew ? 'Avaliação registrada.' : 'Avaliação atualizada.');
   }
 
   /* ---- importação ---- */
@@ -7179,7 +7228,7 @@ ${corpo}
   function avSubset(x, y){ if (!x.size) return false; for (const t of x) if (!y.has(t)) return false; return true; }
   function avFromImported(av, studentId, birthDate){
     const d = av.details || {}, circ = d.circumferences || {}, f = d.folds || {};
-    const one = v => Array.isArray(v) ? (v.length ? avNum(v[0]) : null) : avNum(v);
+    const one = v => Array.isArray(v) ? (v.length ? avPos(v[0]) : null) : avPos(v);
     const o = avBlank(studentId);
     o.date = String(av.date || '').slice(0, 10);
     o.sex = d.sex || '';
@@ -7191,12 +7240,12 @@ ${corpo}
     o.notes = String(d.notes || '').slice(0, 200);
     o.examiner = String(d.examiner || '').slice(0, 80);
     o.measures = {
-      neck: avNum(circ.neck), shoulders: avNum(circ.shoulders), chest: avNum(av.chest), waist: avNum(av.waist),
-      abdomen: avNum(circ.abdomen), hip: avNum(av.hip),
-      armRight: avNum(circ.armRight), armLeft: avNum(circ.armLeft),
-      forearmRight: avNum(circ.forearmRight), forearmLeft: avNum(circ.forearmLeft),
-      thighRight: avNum(circ.thighRight), thighLeft: avNum(circ.thighLeft),
-      calfRight: avNum(circ.calfRight), calfLeft: avNum(circ.calfLeft)
+      neck: avPos(circ.neck), shoulders: avPos(circ.shoulders), chest: avPos(av.chest), waist: avPos(av.waist),
+      abdomen: avPos(circ.abdomen), hip: avPos(av.hip),
+      armRight: avPos(circ.armRight), armLeft: avPos(circ.armLeft),
+      forearmRight: avPos(circ.forearmRight), forearmLeft: avPos(circ.forearmLeft),
+      thighRight: avPos(circ.thighRight), thighLeft: avPos(circ.thighLeft),
+      calfRight: avPos(circ.calfRight), calfLeft: avPos(circ.calfLeft)
     };
     o.folds = {
       chest: one(f.chest), midaxillary: one(f.midaxillary), triceps: one(f.triceps),
@@ -7324,10 +7373,9 @@ ${corpo}
     /* Formulário aberto e ainda não salvo: salva agora, para a foto poder ser anexada
        (antes disso o usuário preenchia tudo, escolhia a foto e era recusado). */
     if (!a && avCurrent && $('#avFormCard') && !$('#avFormCard').hidden){
-      const alvo = { studentId: avCurrent.studentId, date: $('#avDate').value || avCurrent.date };
-      avSave();
-      a = avFind($('#avPhotoDate').value)
-        || avList().find(x => x.studentId === alvo.studentId && x.date === alvo.date) || null;
+      const savedId = avCurrent.id;
+      if (!avSave()) return;
+      a = avFind(savedId) || avFind($('#avPhotoDate').value) || null;
     }
     if (!a) return notify('Salve a avaliação antes de adicionar as fotos.', true);
     const angle = $('#avPhotoAngle').value || 'front';
