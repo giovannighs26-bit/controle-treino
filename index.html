@@ -844,6 +844,36 @@
       #exerciseCards.guiado .ex-target .ex-timer{grid-column:span 2}
       #exerciseCards.guiado .ex-gif-zoom{font-size:10.5px;min-height:34px}
     }
+
+    /* ===== ALUNO: seções do modal + campos ===== */
+    #studentForm .modal-sec{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+    #studentForm .modal-sec:first-of-type{padding-top:0;margin-top:0;border-top:0}
+    .modal-sec-title{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent2);font-weight:800;margin:0 0 10px}
+    #studentForm input,#studentForm select,#studentForm textarea{min-height:44px}
+    #studentForm textarea{min-height:76px}
+    #studentModal .modal-box{width:min(100%,620px)}
+
+    /* ===== AVALIAÇÃO: cabeçalho, seções e mobile ===== */
+    #avFormCard .av-head{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+    #avFormCard .av-head h2{margin:0}
+    .av-sub{font-size:12px;color:var(--muted);margin:0}
+    .av-sec{padding-top:16px;margin-top:16px;border-top:1px solid var(--line)}
+    .av-sec:first-of-type{padding-top:0;margin-top:0;border-top:0}
+    .av-sec-title{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--accent2);margin:0 0 12px;font-weight:800}
+    .av-sec-title .av-num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#1d2a20;border:1px solid var(--line);color:var(--accent2);font-size:11px;font-weight:900;flex:0 0 auto}
+    #avFormCard input,#avFormCard select,#avFormCard textarea{min-height:44px}
+    .av-warn{color:#ffb4ad;font-weight:700;margin:12px 0 0;padding:10px 12px;border-radius:11px;background:#3a1c1a;border:1px solid var(--danger);line-height:1.4}
+    .av-warn:empty{display:none;padding:0;border:0;background:transparent}
+    .av-actions{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+    #avSaveBtn{flex:1 1 180px;min-height:46px;font-size:15px}
+    @media(max-width:480px){
+      #avFormCard .av-basic .span3{grid-column:span 6}
+      #avFormCard .av-head{align-items:flex-start;flex-direction:column}
+    }
+    @media(max-width:360px){
+      .modal{padding:10px}
+      #studentForm input,#studentForm select,#studentForm textarea,#avFormCard input,#avFormCard select,#avFormCard textarea{font-size:16px}
+    }
 </style>
 </head>
 <body>
@@ -1243,41 +1273,53 @@
 
     <!-- 2-5. FORMULÁRIO -->
     <article class="card" id="avFormCard" hidden>
-      <h2 id="avFormTitle">Nova avaliação</h2>
-
-      <h3>Dados básicos</h3>
-      <div class="form">
-        <div class="span3"><label for="avDate">Data</label><input type="date" id="avDate"></div>
-        <div class="span3"><label for="avSex">Sexo</label><select id="avSex">
-          <option value="">—</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option>
-        </select></div>
-        <div class="span3"><label for="avBirth">Nascimento</label><input type="date" id="avBirth"></div>
-        <div class="span3"><label for="avAge">Idade</label><input type="number" id="avAge" min="1" max="120" placeholder="—"></div>
-        <div class="span3"><label for="avHeight">Altura (cm)</label><input type="text" inputmode="decimal" autocomplete="off" id="avHeight" placeholder="—"></div>
-        <div class="span3"><label for="avWeight">Peso (kg)</label><input type="text" inputmode="decimal" autocomplete="off" id="avWeight" placeholder="—"></div>
-        <div class="span3"><label for="avBmi">IMC</label><input id="avBmi" readonly placeholder="—"></div>
-        <div class="span3"><label for="avBmiClass">Classificação</label><input id="avBmiClass" readonly placeholder="—"></div>
+      <div class="av-head">
+        <h2 id="avFormTitle">Nova avaliação</h2>
+        <p class="av-sub" id="avFormSub"></p>
       </div>
 
-      <h3 style="margin-top:18px">Medidas (cm) — aceita campos vazios</h3>
-      <div class="form" id="avMeasures"></div>
-
-      <h3 style="margin-top:18px">Sete dobras (mm)</h3>
-      <div class="form" id="avFolds"></div>
-      <p class="hint" id="avFoldSum"></p>
-
-      <h3 style="margin-top:18px">Composição corporal</h3>
-      <div class="form">
-        <div class="span3"><label for="avBfCalc">% gordura calculado</label><input id="avBfCalc" readonly placeholder="—"><div class="av-src" id="avBfCalcSrc"></div></div>
-        <div class="span3"><label for="avBfInf">% gordura informado</label><input type="text" inputmode="decimal" autocomplete="off" id="avBfInf" placeholder="—"></div>
-        <div class="span3"><label for="avFatMass">Massa gorda (kg)</label><input id="avFatMass" readonly placeholder="—"></div>
-        <div class="span3"><label for="avLeanMass">Massa magra (kg)</label><input id="avLeanMass" readonly placeholder="—"></div>
-        <div class="span6"><label for="avExaminer">Avaliador</label><input id="avExaminer" maxlength="80" placeholder="—"></div>
-        <div class="span6"><label for="avNotes">Observações</label><input id="avNotes" maxlength="200" placeholder="—"></div>
+      <div class="av-sec">
+        <h3 class="av-sec-title"><span class="av-num">1</span>Dados básicos</h3>
+        <div class="form av-basic">
+          <div class="span3"><label for="avDate">Data</label><input type="date" id="avDate"></div>
+          <div class="span3"><label for="avSex">Sexo</label><select id="avSex">
+            <option value="">—</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option>
+          </select></div>
+          <div class="span3"><label for="avBirth">Nascimento</label><input type="date" id="avBirth"></div>
+          <div class="span3"><label for="avAge">Idade</label><input type="number" id="avAge" min="1" max="120" placeholder="—"></div>
+          <div class="span3"><label for="avHeight">Altura (cm)</label><input type="text" inputmode="decimal" autocomplete="off" id="avHeight" placeholder="—"></div>
+          <div class="span3"><label for="avWeight">Peso (kg)</label><input type="text" inputmode="decimal" autocomplete="off" id="avWeight" placeholder="—"></div>
+          <div class="span3"><label for="avBmi">IMC</label><input id="avBmi" readonly placeholder="—"></div>
+          <div class="span3"><label for="avBmiClass">Classificação</label><input id="avBmiClass" readonly placeholder="—"></div>
+        </div>
       </div>
+
+      <div class="av-sec">
+        <h3 class="av-sec-title"><span class="av-num">2</span>Medidas (cm) — aceita campos vazios</h3>
+        <div class="form" id="avMeasures"></div>
+      </div>
+
+      <div class="av-sec">
+        <h3 class="av-sec-title"><span class="av-num">3</span>Sete dobras (mm)</h3>
+        <div class="form" id="avFolds"></div>
+        <p class="hint" id="avFoldSum"></p>
+      </div>
+
+      <div class="av-sec">
+        <h3 class="av-sec-title"><span class="av-num">4</span>Composição corporal</h3>
+        <div class="form">
+          <div class="span3"><label for="avBfCalc">% gordura calculado</label><input id="avBfCalc" readonly placeholder="—"><div class="av-src" id="avBfCalcSrc"></div></div>
+          <div class="span3"><label for="avBfInf">% gordura informado</label><input type="text" inputmode="decimal" autocomplete="off" id="avBfInf" placeholder="—"></div>
+          <div class="span3"><label for="avFatMass">Massa gorda (kg)</label><input id="avFatMass" readonly placeholder="—"></div>
+          <div class="span3"><label for="avLeanMass">Massa magra (kg)</label><input id="avLeanMass" readonly placeholder="—"></div>
+          <div class="span6"><label for="avExaminer">Avaliador</label><input id="avExaminer" maxlength="80" placeholder="—"></div>
+          <div class="span6"><label for="avNotes">Observações</label><input id="avNotes" maxlength="200" placeholder="—"></div>
+        </div>
+      </div>
+
       <p class="hint av-warn" id="avFormWarn" role="alert" aria-live="polite"></p>
 
-      <div class="actions" style="margin-top:16px">
+      <div class="actions av-actions">
         <button type="button" class="btn" id="avSaveBtn">Salvar avaliação</button>
         <button type="button" class="btn ghost" id="avCancelBtn">Cancelar</button>
         <button type="button" class="btn danger hidden" id="avDeleteBtn">Excluir</button>
@@ -1688,11 +1730,31 @@
   <div class="modal-head"><h2 id="studentModalTitle">Cadastrar aluno</h2><button class="close" type="button" data-close>&times;</button></div>
   <form id="studentForm" class="form">
     <input type="hidden" id="studentId">
-    <div class="field span12"><label>Nome</label><input id="studentName" required maxlength="100"></div>
-    <div class="field span12"><label>Objetivo</label><input id="studentGoal" placeholder="Hipertrofia, força, saúde..." required maxlength="200"></div>
-    <div class="field span6"><label>Nível</label><select id="studentLevel">
-      <option>Iniciante</option><option selected>Intermediário</option><option>Avançado</option></select></div>
-    <div class="field span6"><label>Situação</label><input id="studentTag" placeholder="ATIVO · 1 TREINO" maxlength="40"></div>
+    <div class="modal-sec span12">
+      <p class="modal-sec-title">Dados pessoais</p>
+      <div class="form">
+        <div class="field span12"><label for="studentName">Nome</label><input id="studentName" required maxlength="100" autocomplete="name"></div>
+        <div class="field span6"><label for="studentBirth">Nascimento</label><input type="date" id="studentBirth"></div>
+        <div class="field span6"><label for="studentSex">Sexo</label><select id="studentSex">
+          <option value="">—</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option></select></div>
+        <div class="field span12"><label for="studentPhone">Telefone / WhatsApp</label><input type="tel" id="studentPhone" inputmode="tel" autocomplete="tel" placeholder="DDD + número" maxlength="30"></div>
+      </div>
+    </div>
+    <div class="modal-sec span12">
+      <p class="modal-sec-title">Treino</p>
+      <div class="form">
+        <div class="field span12"><label for="studentGoal">Objetivo</label><input id="studentGoal" placeholder="Hipertrofia, força, saúde..." required maxlength="200"></div>
+        <div class="field span6"><label for="studentLevel">Nível</label><select id="studentLevel">
+          <option>Iniciante</option><option selected>Intermediário</option><option>Avançado</option></select></div>
+        <div class="field span6"><label for="studentTag">Situação</label><input id="studentTag" placeholder="ATIVO · 1 TREINO" maxlength="40"></div>
+      </div>
+    </div>
+    <div class="modal-sec span12">
+      <p class="modal-sec-title">Observações</p>
+      <div class="form">
+        <div class="field span12"><label for="studentNotes">Observações</label><textarea id="studentNotes" maxlength="400" placeholder="Lesões, restrições, preferências..."></textarea></div>
+      </div>
+    </div>
     <div class="field span12 actions"><button class="btn" type="submit">Salvar aluno</button>
       <button class="btn ghost" type="button" data-close>Cancelar</button></div>
   </form>
@@ -2696,6 +2758,12 @@
     save();
     autoLoadToday();
   });
+  function studentFinTel(id){
+    try {
+      const f = state.finance && state.finance.students;
+      return (f && f[id] && f[id].tel) ? String(f[id].tel) : '';
+    } catch (e){ return ''; }
+  }
   function openStudent(s){
     $('#studentModalTitle').textContent = s ? 'Editar aluno' : 'Cadastrar aluno';
     $('#studentId').value = s ? s.id : '';
@@ -2703,6 +2771,10 @@
     $('#studentGoal').value = s ? s.goal : '';
     $('#studentLevel').value = s ? (s.level || 'Intermediário') : 'Intermediário';
     $('#studentTag').value = s ? (s.tag || '') : '';
+    const sb = $('#studentBirth'); if (sb) sb.value = s ? (s.birthDate || '') : '';
+    const sx = $('#studentSex'); if (sx) sx.value = s ? (s.sex || '') : '';
+    const sp = $('#studentPhone'); if (sp) sp.value = s ? (s.phone || studentFinTel(s.id) || '') : '';
+    const sn = $('#studentNotes'); if (sn) sn.value = s ? (s.notes || '') : '';
     $('#studentModal').classList.add('open');
     setTimeout(() => $('#studentName').focus(), 20);
   }
@@ -2716,13 +2788,37 @@
   $('#studentForm').addEventListener('submit', e => {
     e.preventDefault();
     const id = $('#studentId').value;
-    const data = {id: id || uid(), name: $('#studentName').value.trim(), goal: $('#studentGoal').value.trim(),
-      level: $('#studentLevel').value, tag: $('#studentTag').value.trim(), createdAt: new Date().toISOString()};
+    const isNew = !id;
+    const val = sel => { const el = $(sel); return el ? String(el.value || '').trim() : ''; };
+    const birth = val('#studentBirth'), sex = val('#studentSex'), phone = val('#studentPhone'), notes = val('#studentNotes');
+    const pos = isNew ? -1 : state.students.findIndex(s => s.id === id);
+    const prev = pos >= 0 ? state.students[pos] : null;
+    const data = {id: id || uid(), name: val('#studentName'), goal: val('#studentGoal'),
+      level: val('#studentLevel') || 'Intermediário', tag: val('#studentTag'),
+      birthDate: birth || (prev && prev.birthDate) || '',
+      sex: sex || (prev && prev.sex) || '',
+      phone: phone || (prev && prev.phone) || '',
+      notes: notes || (prev && prev.notes) || '',
+      createdAt: (prev && prev.createdAt) || new Date().toISOString()};
     if (!data.name || !data.goal) return;
-    const pos = state.students.findIndex(s => s.id === id);
-    if (pos >= 0) state.students[pos] = Object.assign({}, state.students[pos], data);
+    if (pos >= 0) state.students[pos] = Object.assign({}, prev, data);
     else state.students.push(data);
-    state.activeStudentId = data.id; closeStudent(); save(); notify(id ? 'Aluno atualizado.' : 'Aluno cadastrado.');
+    /* telefone do aluno tambem vive no financeiro (fonte usada pelo WhatsApp/PDF) */
+    if (data.phone){
+      try {
+        const f = finEnsure();
+        f.students[data.id] = Object.assign({}, f.students[data.id] || {}, {tel: data.phone});
+      } catch (err){}
+    }
+    state.activeStudentId = data.id; closeStudent();
+    save();
+    if (isNew){
+      notify('Aluno cadastrado.');
+      showPage('aval');
+      if (avStudentId === data.id) avNew();
+    } else {
+      notify('Aluno atualizado.');
+    }
   });
 
   /* ---------- FICHAS ---------- */
@@ -7542,14 +7638,29 @@ ${corpo}
       el.style.display = '';
     }
   }
+  function avSetSub(studentId, date){
+    const el = $('#avFormSub'); if (!el) return;
+    const st = state.students.find(s => s.id === studentId);
+    const parts = [];
+    if (st && st.name) parts.push(st.name);
+    if (date) parts.push(dateFmt(date));
+    el.textContent = parts.join(' · ');
+  }
   function avNew(){
     if (!avStudentId) return notify('Selecione um aluno.', true);
     const last = avLatest(avStudentId);
+    const st = state.students.find(s => s.id === avStudentId);
     avCurrent = avBlank(avStudentId);
     if (last){ avCurrent.sex = last.sex || ''; avCurrent.birthDate = last.birthDate || ''; avCurrent.height = last.height; }
+    if (st){
+      if (!avCurrent.sex && st.sex) avCurrent.sex = st.sex;
+      if (!avCurrent.birthDate && st.birthDate) avCurrent.birthDate = st.birthDate;
+    }
+    if (avCurrent.birthDate) avCurrent.age = avAgeAt(avCurrent);
     avEditing = null;
     $('#avFormCard').hidden = false;
     $('#avFormTitle').textContent = 'Nova avaliação';
+    avSetSub(avStudentId, avCurrent.date);
     $('#avDeleteBtn').classList.add('hidden');
     avShowWarn('');
     avFillForm(avCurrent);
@@ -7561,6 +7672,7 @@ ${corpo}
     avEditing = id;
     $('#avFormCard').hidden = false;
     $('#avFormTitle').textContent = 'Editar avaliação de ' + dateFmt(a.date);
+    avSetSub(a.studentId || avStudentId, a.date);
     $('#avDeleteBtn').classList.remove('hidden');
     avShowWarn('');
     avFillForm(avCurrent);
