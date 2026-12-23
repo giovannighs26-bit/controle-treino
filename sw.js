@@ -1,5 +1,5 @@
 /* Service Worker — GH Performance */
-const CACHE = 'gh-performance-v43';
+const CACHE = 'gh-performance-v44';
 const GIF_CACHE = 'gh-gifs-v1';
 const ASSETS = [
   './', './index.html', './manifest.json',
