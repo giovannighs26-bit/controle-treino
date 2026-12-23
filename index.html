@@ -968,6 +968,44 @@
       #periodCard .pz-node-t{font-size:8px}
       #periodCard .pz-actions .btn{flex:1 1 100%}
     }
+
+    /* ===== SEPARAR ALUNO ===== */
+    #splitModal .modal-box{width:min(100%,720px)}
+    .sp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+    .sp-head label{margin:0}
+    .sp-list{display:grid;gap:8px;max-height:230px;overflow-y:auto;overflow-x:hidden;padding:8px;border:1px solid var(--line);border-radius:12px;background:#0d1511}
+    .sp-list:empty::before{content:'Nenhum item para mover.';color:var(--muted);font-size:12px;padding:8px}
+    .sp-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:#101813;cursor:pointer;min-width:0}
+    .sp-row:hover{border-color:#3d4c3d}
+    .sp-row input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:var(--accent);padding:0;margin:0}
+    .sp-row-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+    .sp-row-tx b{font-size:13px}
+    .sp-row-tx span{font-size:11.5px;color:var(--muted)}
+    .sp-peso{flex:0 0 auto;font-weight:900;font-size:14px;color:#1c1608;background:linear-gradient(145deg,#f7d678,#c9971f);border-radius:999px;padding:4px 10px;white-space:nowrap}
+    .sp-date{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent2);margin:4px 2px 0}
+    .sp-sess{border:1px solid var(--line);border-radius:12px;background:#101813;padding:8px;display:grid;gap:6px;min-width:0}
+    .sp-sess-head{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0;margin:0}
+    .sp-sess-head input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:var(--accent);padding:0;margin:0}
+    .sp-sess-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+    .sp-sess-tx b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sp-sess-tx span{font-size:11px;color:var(--muted)}
+    .sp-ex-list{display:grid;gap:4px;padding-left:12px;border-left:2px solid var(--line);margin-left:8px}
+    .sp-ex{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer;min-width:0;margin:0}
+    .sp-ex input[type=checkbox]{width:18px;height:18px;min-height:0;flex:0 0 auto;accent-color:var(--accent);padding:0;margin:0}
+    .sp-ex span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .sp-shortcut{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #4a3b15;border-radius:12px;background:#1a170a}
+    .sp-shortcut[hidden]{display:none}
+    .sp-shortcut p{margin:0;font-size:12px;color:var(--muted);flex:1 1 180px}
+    @media(max-width:640px){
+      #alunos .card:first-child > .actions{flex-wrap:wrap}
+      #alunos .card:first-child > .actions > .actions{width:100%;flex-wrap:wrap}
+      #alunos .card:first-child > .actions > .actions .fin-input{flex:1 1 100%;width:100%!important}
+      #alunos .card:first-child > .actions > .actions .btn{flex:1 1 140px;white-space:nowrap}
+    }
+    @media(max-width:560px){
+      .sp-list{max-height:260px}
+      .sp-peso{font-size:13px;padding:3px 8px}
+    }
 </style>
 </head>
 <body>
@@ -1067,6 +1105,7 @@
         <div class="actions">
           <input class="fin-input" id="alBusca" type="search" placeholder="Buscar aluno…" style="width:190px">
           <button class="btn secondary" id="alFundirBtn" type="button">⇄ Juntar alunos</button>
+          <button class="btn secondary" id="alSepararBtn" type="button">⇱ Separar aluno</button>
           <button class="btn" id="alNovoBtn" type="button">+ Aluno</button>
         </div>
       </div>
@@ -1829,6 +1868,36 @@
     <div class="field span12"><div class="mg-prev" id="mgPrev">Escolha os dois alunos para ver o que será juntado.</div></div>
     <div class="field span12 actions">
       <button class="btn" type="button" id="mgGo">Juntar e excluir o duplicado</button>
+      <button class="btn ghost" type="button" data-close>Cancelar</button>
+    </div>
+  </div>
+</div></div>
+<div class="modal" id="splitModal"><div class="modal-box">
+  <div class="modal-head"><h2>Separar aluno</h2><button class="close" type="button" data-close>&times;</button></div>
+  <p class="hint" style="margin:0 0 12px">Desfaz uma junção: cria um novo aluno e move para ele as avaliações e sessões/treinos marcados. O aluno de origem continua existindo com o restante.</p>
+  <div class="form">
+    <div class="field span12"><label for="spOrigem">Aluno de origem</label><select id="spOrigem"></select></div>
+    <div class="field span12" id="spShortcutWrap" hidden>
+      <div class="sp-shortcut">
+        <p>Origem é a Fabiana? Preencha os dados da Letícia e copie a ficha ABCDE dela (a ficha da origem não é alterada).</p>
+        <button class="btn secondary" type="button" id="spUsarLeticia">Usar dados da Letícia</button>
+      </div>
+    </div>
+    <div class="field span12"><label for="spNome">Nome do novo aluno</label><input id="spNome" maxlength="100" placeholder="Ex.: Letícia Aparecida Teodoro"></div>
+    <div class="field span6"><label for="spObjetivo">Objetivo</label><input id="spObjetivo" maxlength="200" placeholder="Hipertrofia e definição."></div>
+    <div class="field span6"><label for="spNivel">Nível</label><select id="spNivel">
+      <option>Iniciante</option><option selected>Intermediário</option><option>Avançado</option></select></div>
+    <div class="field span12">
+      <div class="sp-head"><label>Avaliações para mover</label><button class="btn ghost small" type="button" id="spAvToggle">Marcar todas</button></div>
+      <div class="sp-list" id="spAvals"></div>
+    </div>
+    <div class="field span12">
+      <div class="sp-head"><label>Sessões / treinos para mover</label><button class="btn ghost small" type="button" id="spSessToggle">Marcar todas</button></div>
+      <div class="sp-list" id="spSess"></div>
+    </div>
+    <div class="field span12"><div class="mg-prev" id="spPrev">Escolha o aluno de origem para ver o que pode ser separado.</div></div>
+    <div class="field span12 actions">
+      <button class="btn" type="button" id="spGo">Separar aluno</button>
       <button class="btn ghost" type="button" data-close>Cancelar</button>
     </div>
   </div>
@@ -7370,6 +7439,253 @@ ${corpo}
   });
   const mgGo = $('#mgGo');
   if (mgGo) mgGo.addEventListener('click', mgFundir);
+
+  /* ---------- SEPARAR ALUNO (desfazer a junção) ---------- */
+  let spUseLeticia = false;
+  function spSeedLeticia(){
+    try { return (GH_SEED || []).find(s => s && s.id === 'leticia') || null; } catch (e){ return null; }
+  }
+  function spSeedPlan(seed){
+    if (!seed || !Array.isArray(seed.plans) || !seed.plans.length) return null;
+    const p = seed.plans[0];
+    return JSON.parse(JSON.stringify({ title: p.title || 'Ficha', days: seed.plans.flatMap(x => x.days || []) }));
+  }
+  function spOrigemId(){ const el = $('#spOrigem'); return el ? el.value : ''; }
+  function spOrigem(){ return state.students.find(s => s.id === spOrigemId()) || null; }
+  function spFillOrigem(){
+    const sel = $('#spOrigem'); if (!sel) return;
+    const lista = state.students.slice().sort((x, y) => String(x.name).localeCompare(String(y.name)));
+    sel.innerHTML = lista.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    const ativo = state.activeStudentId && lista.some(s => s.id === state.activeStudentId) ? state.activeStudentId : '';
+    if (ativo) sel.value = ativo;
+    else if (lista.length) sel.value = lista[0].id;
+  }
+  function spOnOrigem(){
+    spUseLeticia = false;
+    const O = spOrigem();
+    const seed = spSeedLeticia();
+    const show = !!(O && seed && (O.id === 'fabiana' || noAccent(O.name).includes('fabiana')));
+    const wrap = $('#spShortcutWrap'); if (wrap) wrap.hidden = !show;
+    spRenderAvals();
+    spRenderSess();
+    spSyncToggles();
+    spPreview();
+  }
+  function spRenderAvals(){
+    const box = $('#spAvals'); if (!box) return;
+    const oid = spOrigemId();
+    const lista = (state.assessments || []).filter(a => a.studentId === oid)
+      .slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    if (!lista.length){ box.innerHTML = ''; return; }
+    box.innerHTML = lista.map(a => {
+      const w = avNum(a.weight);
+      const comp = avComposition(a);
+      const bf = comp.bf !== null && comp.bf !== undefined ? `${avFmt(comp.bf)}% gordura` : 'sem % gordura';
+      const ph = a.photos || {};
+      const nf = ((ph.front || []).length) + ((ph.side || []).length) + ((ph.back || []).length);
+      const dt = String(a.date || '').slice(0, 10);
+      return `<label class="sp-row">
+        <input type="checkbox" class="sp-av-cb" data-av="${esc(a.id)}">
+        <span class="sp-row-tx"><b>${esc(dateFmt(dt))}</b><span>${esc(bf)} · ${nf} foto(s)</span></span>
+        <span class="sp-peso">${w === null ? '—' : esc(avFmt(w, w % 1 ? 1 : 0))} kg</span>
+      </label>`;
+    }).join('');
+  }
+  function spRenderSess(){
+    const box = $('#spSess'); if (!box) return;
+    const oid = spOrigemId();
+    const lista = state.sessions.filter(s => s.studentId === oid)
+      .slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    if (!lista.length){ box.innerHTML = ''; return; }
+    const porData = {};
+    lista.forEach(s => { const d = String(s.date || '').slice(0, 10) || '—'; (porData[d] = porData[d] || []).push(s); });
+    const html = [];
+    Object.keys(porData).forEach(d => {
+      html.push(`<div class="sp-date">${esc(dateFmt(d === '—' ? '' : d))}</div>`);
+      porData[d].forEach(s => {
+        const exs = s.exercises || [];
+        const meta = [s.name || 'Treino', s.week ? `Semana ${s.week}` : '', s.duration ? `${s.duration} min` : '', `${exs.length} exercício(s)`].filter(Boolean).join(' · ');
+        html.push(`<div class="sp-sess">
+          <label class="sp-sess-head">
+            <input type="checkbox" class="sp-sess-cb" data-sess="${esc(s.id)}">
+            <span class="sp-sess-tx"><b>${esc(meta)}</b><span>${esc(dateFmt(d === '—' ? '' : d))}</span></span>
+          </label>`);
+        if (exs.length > 1){
+          html.push('<div class="sp-ex-list">' + exs.map((e, i) =>
+            `<label class="sp-ex"><input type="checkbox" class="sp-ex-cb" data-sess="${esc(s.id)}" data-ex="${i}"><span>${esc(e.name || 'Exercício')}</span></label>`
+          ).join('') + '</div>');
+        }
+        html.push('</div>');
+      });
+    });
+    box.innerHTML = html.join('');
+  }
+  function spSelected(){
+    const avIds = new Set();
+    $$('#spAvals .sp-av-cb').forEach(cb => { if (cb.checked) avIds.add(cb.dataset.av); });
+    const whole = new Set();
+    $$('#spSess .sp-sess-cb').forEach(cb => { if (cb.checked) whole.add(cb.dataset.sess); });
+    const exById = {};
+    $$('#spSess .sp-ex-cb').forEach(cb => {
+      if (!cb.checked) return;
+      const id = cb.dataset.sess;
+      (exById[id] = exById[id] || new Set()).add(Number(cb.dataset.ex));
+    });
+    return { avIds, whole, exById };
+  }
+  function spSyncToggles(){
+    const avs = $$('#spAvals .sp-av-cb');
+    const avBtn = $('#spAvToggle');
+    if (avBtn) avBtn.textContent = (avs.length && avs.every(c => c.checked)) ? 'Desmarcar' : 'Marcar todas';
+    const ss = $$('#spSess .sp-sess-cb');
+    const sBtn = $('#spSessToggle');
+    if (sBtn) sBtn.textContent = (ss.length && ss.every(c => c.checked)) ? 'Desmarcar' : 'Marcar todas';
+  }
+  function spCounts(){
+    const sel = spSelected();
+    let sess = 0, ex = 0;
+    state.sessions.filter(s => s.studentId === spOrigemId()).forEach(s => {
+      if (sel.whole.has(s.id)){ sess++; ex += (s.exercises || []).length; }
+      else if (sel.exById[s.id] && sel.exById[s.id].size){ sess++; ex += sel.exById[s.id].size; }
+    });
+    return { av: sel.avIds.size, sess, ex };
+  }
+  function spPreview(){
+    const box = $('#spPrev'); if (!box) return;
+    const O = spOrigem();
+    if (!O){ box.textContent = 'Escolha o aluno de origem.'; return; }
+    const c = spCounts();
+    const fin = !!(state.finance && state.finance.students && state.finance.students[O.id]);
+    const nome = ($('#spNome') || {}).value.trim();
+    box.innerHTML = `<div>Vão para <b>${esc(nome || 'o novo aluno')}</b>: <b>${c.av} avaliação(ões)</b> e <b>${c.sess} sessão(ões)</b> (${c.ex} exercício(s)).</div>
+      <div>Ficam com <b>${esc(O.name)}</b>: o restante das avaliações e sessões e a ficha atual${spUseLeticia ? ' — a ficha da Letícia será copiada só para o novo aluno' : ''}.</div>
+      ${fin ? '<div style="margin-top:6px"><span class="mg-warn">Atenção: o financeiro permanece com o aluno de origem e não é copiado.</span></div>' : ''}`;
+  }
+  function spAbrir(){
+    const m = $('#splitModal'); if (!m) return;
+    if (!state.students.length) return notify('Cadastre um aluno primeiro.', true);
+    $('#spNome').value = ''; $('#spObjetivo').value = ''; $('#spNivel').value = 'Intermediário';
+    spUseLeticia = false;
+    spFillOrigem();
+    spOnOrigem();
+    m.classList.add('open');
+  }
+  function spSeparar(){
+    const O = spOrigem();
+    if (!O) return notify('Escolha o aluno de origem.', true);
+    const nome = String(($('#spNome') || {}).value || '').trim();
+    if (!nome) return notify('Informe o nome do novo aluno.', true);
+    if (noAccent(nome) === noAccent(O.name).trim()) return notify('O novo aluno precisa ter um nome diferente do aluno de origem.', true);
+    const dup = state.students.some(s => noAccent(String(s.name || '')).trim() === noAccent(nome));
+    if (dup) return notify('Já existe um aluno com esse nome.', true);
+    const objetivo = String(($('#spObjetivo') || {}).value || '').trim() || 'Objetivo não informado';
+    const nivel = String(($('#spNivel') || {}).value || 'Intermediário');
+    const sel = spSelected();
+    const c = spCounts();
+    const fin = !!(state.finance && state.finance.students && state.finance.students[O.id]);
+    const msg = `Separar novo aluno "${nome}" de ${O.name}?\n\nVão para o novo aluno: ${c.av} avaliação(ões) e ${c.sess} sessão(ões) (${c.ex} exercício(s)).`
+      + (spUseLeticia ? '\nA ficha ABCDE da Letícia será copiada para o novo aluno.' : '')
+      + (fin ? '\n\nAtenção: o financeiro permanece com ' + O.name + ' e não será copiado.' : '')
+      + `\n\n${O.name} continua existindo com o restante dos dados.`;
+    if (!confirm(msg)) return;
+
+    /* monta tudo em memória antes de gravar */
+    const newId = uid();
+    const now = new Date().toISOString();
+    const novo = { id: newId, name: nome, goal: objetivo, level: nivel, tag: 'ATIVO', createdAt: now };
+    const movedAv = sel.avIds;
+    const nextAssessments = (state.assessments || []).map(a => movedAv.has(a.id) ? Object.assign({}, a, { studentId: newId }) : a);
+    const nextSessions = [];
+    state.sessions.forEach(s => {
+      if (s.studentId !== O.id){ nextSessions.push(s); return; }
+      if (sel.whole.has(s.id)){ nextSessions.push(Object.assign({}, s, { studentId: newId })); return; }
+      const exSet = sel.exById[s.id];
+      if (!exSet || !exSet.size){ nextSessions.push(s); return; }
+      const exs = s.exercises || [];
+      const keep = [], move = [];
+      exs.forEach((e, i) => { (exSet.has(i) ? move : keep).push(e); });
+      if (!move.length){ nextSessions.push(s); return; }
+      if (keep.length) nextSessions.push(Object.assign({}, s, { exercises: keep }));
+      nextSessions.push(Object.assign({}, s, { id: uid(), studentId: newId, exercises: move, createdAt: now }));
+    });
+    const nextPlans = Object.assign({}, state.plans || {});
+    if (spUseLeticia){
+      const plan = spSeedPlan(spSeedLeticia());
+      if (plan) nextPlans[newId] = plan;
+    }
+
+    const prev = { students: state.students, sessions: state.sessions, assessments: state.assessments, plans: state.plans };
+    state.students = state.students.concat([novo]);
+    state.sessions = nextSessions;
+    state.assessments = nextAssessments;
+    state.plans = nextPlans;
+    const ok = save();
+    if (!ok){
+      state.students = prev.students; state.sessions = prev.sessions;
+      state.assessments = prev.assessments; state.plans = prev.plans;
+      renderAll();
+      return notify('Não deu para salvar: nada foi alterado. Exporte o backup e libere espaço.', true);
+    }
+    $('#splitModal').classList.remove('open');
+    renderAll();
+    notify(`Aluno separado: ${nome} (${c.av} avaliação(ões), ${c.sess} sessão(ões)).`);
+  }
+  const alSepararBtn = $('#alSepararBtn');
+  if (alSepararBtn) alSepararBtn.addEventListener('click', spAbrir);
+  const spOrigemSel = $('#spOrigem');
+  if (spOrigemSel) spOrigemSel.addEventListener('change', spOnOrigem);
+  const spLeticiaBtn = $('#spUsarLeticia');
+  if (spLeticiaBtn) spLeticiaBtn.addEventListener('click', () => {
+    const seed = spSeedLeticia(); if (!seed) return;
+    spUseLeticia = true;
+    $('#spNome').value = seed.name || '';
+    $('#spObjetivo').value = seed.goal || '';
+    $('#spNivel').value = seed.level || 'Intermediário';
+    spPreview();
+    notify('Dados da Letícia preenchidos — a ficha ABCDE será copiada para o novo aluno.');
+  });
+  const spNomeInp = $('#spNome');
+  if (spNomeInp) spNomeInp.addEventListener('input', spPreview);
+  const spAvalsBox = $('#spAvals');
+  if (spAvalsBox) spAvalsBox.addEventListener('change', e => {
+    if (e.target && e.target.classList && e.target.classList.contains('sp-av-cb')){ spSyncToggles(); spPreview(); }
+  });
+  const spSessBox = $('#spSess');
+  if (spSessBox) spSessBox.addEventListener('change', e => {
+    const t = e.target; if (!t || !t.classList) return;
+    const box = t.closest('.sp-sess');
+    if (t.classList.contains('sp-sess-cb') && box){
+      box.querySelectorAll('.sp-ex-cb').forEach(ec => { ec.checked = t.checked; });
+    } else if (t.classList.contains('sp-ex-cb') && box){
+      const cbs = [...box.querySelectorAll('.sp-ex-cb')];
+      const all = cbs.length && cbs.every(c => c.checked);
+      const scb = box.querySelector('.sp-sess-cb');
+      if (scb) scb.checked = !!all;
+    }
+    spSyncToggles(); spPreview();
+  });
+  const spAvToggle = $('#spAvToggle');
+  if (spAvToggle) spAvToggle.addEventListener('click', () => {
+    const cbs = $$('#spAvals .sp-av-cb');
+    const mark = !(cbs.length && cbs.every(c => c.checked));
+    cbs.forEach(c => { c.checked = mark; });
+    spSyncToggles(); spPreview();
+  });
+  const spSessToggle = $('#spSessToggle');
+  if (spSessToggle) spSessToggle.addEventListener('click', () => {
+    const cbs = $$('#spSess .sp-sess-cb');
+    const mark = !(cbs.length && cbs.every(c => c.checked));
+    cbs.forEach(c => { c.checked = mark; });
+    $$('#spSess .sp-ex-cb').forEach(c => { c.checked = mark; });
+    spSyncToggles(); spPreview();
+  });
+  const spGo = $('#spGo');
+  if (spGo) spGo.addEventListener('click', spSeparar);
+  const spModal = $('#splitModal');
+  if (spModal){
+    spModal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => spModal.classList.remove('open')));
+    spModal.addEventListener('click', e => { if (e.target === spModal) spModal.classList.remove('open'); });
+  }
 
   /* ---------- ALERTAS DA VISÃO GERAL ---------- */
   function dashDias(a, b){ return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000); }
