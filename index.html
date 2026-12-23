@@ -909,6 +909,65 @@
     /* evita estouro horizontal no dashboard em telas de 360px */
     #newsTabs{flex-wrap:wrap;max-width:100%}
     #dashboard .card-head .actions{min-width:0;max-width:100%;flex-wrap:wrap}
+
+    /* ===== PERIODIZAÇÃO (modelo GH 7 semanas) ===== */
+    #periodCard .pz-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    #periodCard .pz-head h2{margin:0}
+    #periodCard .pz-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:10px;margin-bottom:12px}
+    #periodCard .pz-top-f{min-width:0}
+    #periodCard .pz-summary{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;
+      border:1px solid var(--line);background:#0e1712;margin-bottom:12px;min-width:0}
+    #periodCard .pz-now{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+    #periodCard .pz-now b{color:var(--accent2)}
+    #periodCard .pz-next{font-size:11.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+    #periodCard .pz-next b{color:var(--accent2)}
+    #periodCard .pz-timeline{display:flex;gap:4px;width:100%;min-width:0;margin:0 0 14px;padding:2px 0 4px}
+    #periodCard .pz-node{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;
+      padding:8px 2px;border-radius:10px;border:1px solid var(--line);background:#0d1511;text-align:center;position:relative}
+    #periodCard .pz-node-n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+      font-size:11px;font-weight:900;background:#1d2a20;color:var(--muted);border:1px solid var(--line);flex:none}
+    #periodCard .pz-node-t{font-size:8.5px;line-height:1.1;color:var(--muted);max-width:100%;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;letter-spacing:.2px}
+    #periodCard .pz-node.done{border-color:#2f4738;background:#101a14}
+    #periodCard .pz-node.done .pz-node-n{background:#1d3a29;color:var(--ok);border-color:#2f5a41}
+    #periodCard .pz-node.current{border-color:var(--accent);background:linear-gradient(160deg,#2a2410,#1a2116);
+      box-shadow:0 0 0 1px #d8a93d66,0 6px 18px #d8a93d22}
+    #periodCard .pz-node.current .pz-node-n{background:var(--accent);color:#1c1608;border-color:var(--accent)}
+    #periodCard .pz-node.current .pz-node-t{color:var(--accent2)}
+    #periodCard .pz-node.next{border-color:#4a3b15;background:#161a11}
+    #periodCard .pz-node.next .pz-node-n{border-color:var(--accent);color:var(--accent2)}
+    #periodCard .pz-node.next .pz-node-t{color:var(--accent2)}
+    #periodCard .pz-weeks{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+    #periodCard .pz-week{border:1px solid var(--line);border-radius:13px;background:#0d1511;padding:10px 11px;min-width:0}
+    #periodCard .pz-week.current{border-color:var(--accent);background:#111a13}
+    #periodCard .pz-week.done{opacity:.88}
+    #periodCard .pz-week-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0}
+    #periodCard .pz-week-n{font-size:11px;font-weight:900;color:var(--accent2);letter-spacing:.4px;white-space:nowrap}
+    #periodCard .pz-week-tag{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;
+      padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+    #periodCard .pz-week.current .pz-week-tag{border-color:var(--accent);color:#1c1608;background:var(--accent)}
+    #periodCard .pz-week.done .pz-week-tag{color:var(--ok);border-color:#2f5a41}
+    #periodCard .pz-week-top .btn{margin-left:auto;flex:none}
+    #periodCard .pz-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(64px,.5fr) minmax(0,1fr);gap:8px}
+    #periodCard .pz-f{min-width:0}
+    #periodCard .pz-f label{font-size:10px;margin-bottom:4px}
+    #periodCard .pz-f input{min-height:38px;padding:8px 9px;font-size:13px}
+    #periodCard .pz-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    #periodCard .pz-actions .btn{flex:0 1 auto}
+    #periodCard .pz-hint{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.4}
+    @media(max-width:700px){
+      #periodCard .pz-top{grid-template-columns:1fr 1fr}
+      #periodCard .pz-top-obs{grid-column:1/3}
+      #periodCard .pz-grid{grid-template-columns:1fr 1fr}
+      #periodCard .pz-f-fase{grid-column:1/2}
+      #periodCard .pz-f-rir{grid-column:2/3}
+      #periodCard .pz-f-obj,#periodCard .pz-f-vol{grid-column:1/3}
+    }
+    @media(max-width:360px){
+      #periodCard .pz-node{padding:6px 1px}
+      #periodCard .pz-node-t{font-size:8px}
+      #periodCard .pz-actions .btn{flex:1 1 100%}
+    }
 </style>
 </head>
 <body>
@@ -1145,6 +1204,16 @@
       <p class="hint" style="margin-top:0">Toque em um treino para ver os exercícios e registrá-lo em 1 clique.</p>
       <div id="dupPlanBox" hidden style="margin-bottom:12px"></div>
       <div id="planList"></div>
+    </article>
+    <article class="card" id="periodCard">
+      <div class="pz-head">
+        <div>
+          <h2>Periodização</h2>
+          <p class="hint" style="margin:2px 0 0">Modelo GH de 7 semanas — edite as fases e acompanhe a semana atual.</p>
+        </div>
+        <span class="badge" id="pzBadge">GH7</span>
+      </div>
+      <div id="periodBox"></div>
     </article>
   </div></section>
 
@@ -2778,7 +2847,7 @@
     if (id === 'session') autoLoadToday();
     if (id === 'grupo') renderGrupo();
     if (id === 'aval') { renderAval(); setTimeout(drawAvChart, 40); }
-    if (id === 'fichas') renderPlans();
+    if (id === 'fichas'){ renderPlans(); pzRender(); }
     if (id === 'montar') mtRender();
     if (id === 'financeiro'){ finRender(); setTimeout(() => { finDrawEvol(); finDrawDonut(); }, 40); }
     if (id === 'geral') geralRender();
@@ -3017,6 +3086,195 @@
     state.plans[s.id].days.push({title:'Treino importado', items});
     save(); notify(`${items.length} exercícios importados.`);
   });
+
+  /* ---------- PERIODIZAÇÃO (modelo GH de 7 semanas) ----------
+     state.periodizations[studentId] = { modelo:'gh7', inicio:'YYYY-MM-DD',
+       semanas:[{fase, objetivo, rir, volume}], obs:'', reavaliacao:'' } */
+  let pzDraft = null; // { studentId, data } — rascunho em edição, salvo só ao clicar em Salvar
+  function pzModeloGH(){
+    return {
+      modelo: 'gh7',
+      inicio: today(),
+      reavaliacao: '',
+      obs: '',
+      semanas: [
+        {fase:'BASE', objetivo:'Adaptação e qualidade técnica', rir:'3–4', volume:''},
+        {fase:'BUILD 1', objetivo:'Construção do estímulo', rir:'2–3', volume:''},
+        {fase:'BUILD 2', objetivo:'Progressão', rir:'2–3', volume:''},
+        {fase:'OVERLOAD 1', objetivo:'Sobrecarga controlada', rir:'1–2', volume:''},
+        {fase:'OVERLOAD 2', objetivo:'Intensificação', rir:'0–2', volume:''},
+        {fase:'PEAK', objetivo:'Pico de intensidade', rir:'0–1', volume:''},
+        {fase:'DELOAD', objetivo:'Recuperação estratégica', rir:'4–5', volume:''}
+      ]
+    };
+  }
+  function pzNormalize(raw){
+    const base = pzModeloGH();
+    if (!raw || typeof raw !== 'object') return base;
+    const out = {
+      modelo: raw.modelo || 'gh7',
+      inicio: raw.inicio || base.inicio,
+      reavaliacao: raw.reavaliacao || '',
+      obs: typeof raw.obs === 'string' ? raw.obs : '',
+      semanas: []
+    };
+    if (Array.isArray(raw.semanas) && raw.semanas.length){
+      out.semanas = raw.semanas.map((w, i) => ({
+        fase: String((w && w.fase) || ('Semana ' + (i + 1))),
+        objetivo: String((w && w.objetivo) || ''),
+        rir: String((w && w.rir) || ''),
+        volume: String((w && w.volume) || '')
+      }));
+    } else {
+      out.semanas = base.semanas;
+    }
+    return out;
+  }
+  function pzCalc(pz){
+    const total = Math.max(1, pz.semanas ? pz.semanas.length : 1);
+    const start = pz.inicio ? new Date(pz.inicio + 'T12:00:00') : null;
+    let week = 1;
+    if (start && !isNaN(start)){
+      const now = new Date(today() + 'T12:00:00');
+      const diff = Math.floor((now - start) / 86400000);
+      week = Math.floor(diff / 7) + 1;
+      if (week < 1) week = 1;
+      if (week > total) week = total;
+    }
+    let reav = pz.reavaliacao || '';
+    if (!reav && start && !isNaN(start)){
+      const d = new Date(start.getTime() + total * 7 * 86400000);
+      reav = d.toLocaleDateString('en-CA');
+    }
+    return { total, week, reav };
+  }
+  function pzWeekFor(studentId){
+    const pz = state.periodizations && state.periodizations[studentId];
+    if (!pz) return 1;
+    return pzCalc(pzNormalize(pz)).week;
+  }
+  function pzTimelineHtml(pz){
+    const c = pzCalc(pz);
+    const cur = pz.semanas[c.week - 1] || {fase:'—', objetivo:'', rir:''};
+    const next = pz.semanas[c.week] || null;
+    const summary = `<div class="pz-now">Semana <b>${c.week}</b> de <b>${c.total}</b> · <b>${esc(cur.fase)}</b> · RIR ${esc(cur.rir || '—')} · próxima reavaliação <b>${c.reav ? dateFmt(c.reav) : '—'}</b></div>
+      <div class="pz-next">${next
+        ? `Próxima fase: <b>${esc(next.fase)}</b>${next.objetivo ? ' · ' + esc(next.objetivo) : ''}${next.rir ? ' · RIR ' + esc(next.rir) : ''}`
+        : 'Última semana do ciclo — reavalie e inicie um novo ciclo.'}</div>`;
+    const nodes = pz.semanas.map((w, i) => {
+      const st = i < c.week - 1 ? 'done' : i === c.week - 1 ? 'current' : i === c.week ? 'next' : 'todo';
+      return `<div class="pz-node ${st}" title="Semana ${i + 1}: ${esc(w.fase)}"><span class="pz-node-n">${i + 1}</span><span class="pz-node-t">${esc(w.fase)}</span></div>`;
+    }).join('');
+    return { summary, nodes };
+  }
+  function pzRefreshTimeline(){
+    if (!pzDraft) return;
+    const box = $('#periodBox'); if (!box) return;
+    const tl = pzTimelineHtml(pzDraft.data);
+    const sum = box.querySelector('#pzSummary'); if (sum) sum.innerHTML = tl.summary;
+    const nodes = box.querySelector('#pzTimeline'); if (nodes) nodes.innerHTML = tl.nodes;
+  }
+  function pzRender(){
+    const s = active(), box = $('#periodBox');
+    if (!box) return;
+    if (!s){ box.innerHTML = '<div class="empty">Selecione um aluno para ver a periodização.</div>'; pzDraft = null; return; }
+    if (!pzDraft || pzDraft.studentId !== s.id){
+      const raw = state.periodizations && state.periodizations[s.id];
+      pzDraft = { studentId: s.id, data: pzNormalize(raw || pzModeloGH()) };
+    }
+    const pz = pzDraft.data;
+    const c = pzCalc(pz);
+    const tl = pzTimelineHtml(pz);
+    const badge = $('#pzBadge'); if (badge) badge.textContent = pz.modelo === 'gh7' ? 'GH7 · 7 semanas' : String(pz.modelo || 'GH7').toUpperCase();
+    const rows = pz.semanas.map((w, i) => {
+      const st = i < c.week - 1 ? 'done' : i === c.week - 1 ? 'current' : i === c.week ? 'next' : 'todo';
+      const tag = i < c.week - 1 ? 'concluída' : i === c.week - 1 ? 'atual' : i === c.week ? 'próxima' : '—';
+      return `<div class="pz-week ${st}" data-idx="${i}">
+        <div class="pz-week-top">
+          <span class="pz-week-n">Semana ${i + 1}</span>
+          <span class="pz-week-tag">${tag}</span>
+          <button type="button" class="btn danger small" data-pzdel="${i}" title="Remover semana" aria-label="Remover semana ${i + 1}">✕</button>
+        </div>
+        <div class="pz-grid">
+          <div class="pz-f pz-f-fase"><label>Fase</label><input data-pzf="fase" value="${esc(w.fase)}" placeholder="Ex.: BUILD 1"></div>
+          <div class="pz-f pz-f-obj"><label>Objetivo</label><input data-pzf="objetivo" value="${esc(w.objetivo)}" placeholder="Objetivo da semana"></div>
+          <div class="pz-f pz-f-rir"><label>RIR</label><input data-pzf="rir" value="${esc(w.rir)}" placeholder="Ex.: 2–3"></div>
+          <div class="pz-f pz-f-vol"><label>Volume (opcional)</label><input data-pzf="volume" value="${esc(w.volume)}" placeholder="Ex.: +1 bloco"></div>
+        </div>
+      </div>`;
+    }).join('');
+    box.innerHTML = `
+      <div class="pz-top">
+        <div class="pz-top-f"><label for="pzInicio">Data de início</label><input type="date" id="pzInicio" data-pz="inicio" value="${esc(pz.inicio || '')}"></div>
+        <div class="pz-top-f"><label for="pzReaval">Próxima reavaliação (opcional)</label><input type="date" id="pzReaval" data-pz="reavaliacao" value="${esc(pz.reavaliacao || '')}"></div>
+        <div class="pz-top-f pz-top-obs"><label for="pzObs">Observações</label><input id="pzObs" data-pz="obs" value="${esc(pz.obs || '')}" placeholder="Ex.: foco em força, viagem na semana 6"></div>
+      </div>
+      <div class="pz-summary" id="pzSummary">${tl.summary}</div>
+      <div class="pz-timeline" id="pzTimeline" aria-label="Linha do tempo das semanas">${tl.nodes}</div>
+      <div class="pz-weeks" id="pzWeeks">${rows}</div>
+      <div class="pz-actions">
+        <button type="button" class="btn" id="pzSaveBtn">Salvar periodização</button>
+        <button type="button" class="btn secondary" id="pzAddWeek">+ Adicionar semana</button>
+        <button type="button" class="btn ghost" id="pzResetBtn">↺ Restaurar modelo GH</button>
+      </div>
+      <p class="pz-hint">A semana atual é calculada pela data de início (a cada 7 dias). A próxima reavaliação padrão é o fim do ciclo (início + total de semanas × 7 dias).</p>`;
+  }
+  function pzSyncFromDom(){
+    if (!pzDraft) return;
+    const box = $('#periodBox'); if (!box) return;
+    const d = pzDraft.data;
+    const ini = box.querySelector('[data-pz="inicio"]'); if (ini) d.inicio = ini.value || '';
+    const re = box.querySelector('[data-pz="reavaliacao"]'); if (re) d.reavaliacao = re.value || '';
+    const ob = box.querySelector('[data-pz="obs"]'); if (ob) d.obs = ob.value || '';
+    box.querySelectorAll('.pz-week').forEach(row => {
+      const i = num(row.dataset.idx);
+      const w = d.semanas[i]; if (!w) return;
+      row.querySelectorAll('[data-pzf]').forEach(inp => { w[inp.dataset.pzf] = inp.value; });
+    });
+  }
+  (function pzWire(){
+    const box = $('#periodBox'); if (!box) return;
+    const onEdit = e => {
+      if (!e.target.closest || !e.target.closest('[data-pz],[data-pzf]')) return;
+      pzSyncFromDom();
+      if (e.target.matches('[data-pz="inicio"],[data-pz="reavaliacao"]')) pzRefreshTimeline();
+    };
+    box.addEventListener('input', onEdit);
+    box.addEventListener('change', onEdit);
+    box.addEventListener('click', e => {
+      const s = active(); if (!s || !pzDraft) return;
+      if (e.target.closest('#pzAddWeek')){
+        pzSyncFromDom();
+        pzDraft.data.semanas.push({fase:'Nova fase', objetivo:'', rir:'', volume:''});
+        pzRender();
+        return;
+      }
+      const del = e.target.closest('[data-pzdel]');
+      if (del){
+        pzSyncFromDom();
+        if (pzDraft.data.semanas.length <= 1){ notify('Mantenha ao menos uma semana no ciclo.', true); return; }
+        pzDraft.data.semanas.splice(num(del.dataset.pzdel), 1);
+        pzRender();
+        return;
+      }
+      if (e.target.closest('#pzResetBtn')){
+        if (!confirm('Restaurar o modelo GH de 7 semanas? As edições não salvas serão perdidas.')) return;
+        pzDraft = { studentId: s.id, data: pzModeloGH() };
+        pzRender();
+        return;
+      }
+      if (e.target.closest('#pzSaveBtn')){
+        pzSyncFromDom();
+        const data = pzNormalize(pzDraft.data);
+        if (!Array.isArray(data.semanas) || !data.semanas.length){ notify('Adicione ao menos uma semana.', true); return; }
+        if (!state.periodizations) state.periodizations = {};
+        state.periodizations[s.id] = data;
+        pzDraft = null;
+        if (save()) notify('Periodização salva.');
+        return;
+      }
+    });
+  })();
 
   /* ---------- MONTAR TREINO (edição ágil da ficha) ----------
      Serialização canônica de um item de ficha. parseItem() lê o descanso percorrendo
@@ -4479,12 +4737,26 @@
     if (!plan || !plan.days.length) return notify('Este aluno não tem ficha cadastrada.', true);
     const day = plan.days[index] ?? plan.days[0];
     $('#sessionName').value = day.title;
+    const wkEl = $('#sessionWeek');
+    if (wkEl){
+      const curVal = String(wkEl.value || '').trim();
+      if (curVal === '' || curVal === '1'){
+        const wk = s ? pzWeekFor(s.id) : 1;
+        if (wk) wkEl.value = String(wk);
+      }
+    }
     $('#exerciseCards').innerHTML = '';
+    const _gifPreload = new Set();
     (day.items.length ? day.items : ['']).forEach(it => {
       const p = it ? parseItem(it) : {};
+      const _rel = gifFor(p.name || '');
+      if (_rel) _gifPreload.add(EX_GIF_BASE + _rel);
       addExerciseCard({ name: p.name || '', setsPlanned: p.sets, reps: p.reps, repsMin: p.repsMin, repsMax: p.repsMax,
         load: cargaReferencia(s ? s.id : null, p.name, p.load), rir: p.rir, rest: p.rest, method: p.method, blocks: p.blocks });
     });
+    if (_gifPreload.size){
+      setTimeout(() => { _gifPreload.forEach(u => { try { const im = new Image(); im.decoding = 'async'; im.src = u; } catch (e) {} }); }, 0);
+    }
     const sel = $('#sessionDaySelect'); if (sel) sel.value = String(index);
     aulaIr(0, false);
     updateSessionHint();
@@ -8451,7 +8723,7 @@ ${corpo}
       if (usado > 3.2 * 1024 * 1024) backupsAntigosLimpar(0);
     } catch (e){}
   }
-  function renderAll(){ renderPicker(); alWire(); alunoPickWire(); alRender(); renderAlunoFab(); geralRender(); renderDashboard(); renderDashAlerts(); renderPlans(); renderHistory(); renderData(); renderSessionDays(); updateSessionHint(); renderAval(); renderGrupo();
+  function renderAll(){ renderPicker(); alWire(); alunoPickWire(); alRender(); renderAlunoFab(); geralRender(); renderDashboard(); renderDashAlerts(); renderPlans(); pzRender(); renderHistory(); renderData(); renderSessionDays(); updateSessionHint(); renderAval(); renderGrupo();
     if ($('#montar') && $('#montar').classList.contains('active')) mtRender();
     finRender(); ckRender(); ckWire(); tabsWrapWire(); }
   $('#sessionDate').value = today();
