@@ -1499,6 +1499,10 @@
         <div class="span4"><label for="avPhotoDate">Data da avaliação</label><select id="avPhotoDate"></select></div>
         <div class="span4"><label for="avPhotoAngle">Ângulo</label><select id="avPhotoAngle"></select></div>
         <div class="span4"><label for="avPhotoFile">Adicionar foto</label><input type="file" id="avPhotoFile" accept="image/*" multiple></div>
+        <div class="span4"><label for="avPhotoPackBtn">Pacote de fotos (.json)</label>
+          <button type="button" class="btn ghost" id="avPhotoPackBtn">📥 Importar fotos (pacote)</button>
+          <input type="file" id="avPhotoPackFile" accept=".json,application/json" hidden>
+        </div>
       </div>
       <div class="photo-thumbs" id="avPhotoList"></div>
     </article>
@@ -7936,7 +7940,7 @@ ${corpo}
   ];
   const AV_ANGLES = [['front','Frontal'],['side','Lateral'],['back','Posterior']];
   const AV_BACKUP_PREFIX = 'ghPerformance.avaliacoes.backup.';
-  let avStudentId = null, avEditing = null, avCurrent = null, pcSplit = 50, pcUrls = [], avCmpTouched = false;
+  let avStudentId = null, avEditing = null, avCurrent = null, pcSplit = 50, pcUrls = [], avCmpTouched = false, avPhotoRenderSeq = 0;
 
   const avFmt = (v, d) => (v === null || v === undefined || !Number.isFinite(v))
     ? '—' : new Intl.NumberFormat('pt-BR', {minimumFractionDigits: d === undefined ? 1 : d, maximumFractionDigits: d === undefined ? 1 : d}).format(v);
@@ -8376,6 +8380,7 @@ ${corpo}
   }
   async function renderAvPhotoThumbs(){
     const host = $('#avPhotoList'); if (!host) return;
+    const seq = ++avPhotoRenderSeq;
     const a = avFind($('#avPhotoDate').value);
     const angle = $('#avPhotoAngle').value || 'front';
     if (!a){ host.innerHTML = ''; return; }
@@ -8385,6 +8390,7 @@ ${corpo}
     for (const r of refs){
       const fig = document.createElement('figure');
       let blob = null; try { blob = await avPhotoGet(r.id); } catch (e){ blob = null; }
+      if (seq !== avPhotoRenderSeq) return;
       if (blob){
         const img = document.createElement('img'); img.alt = r.name || angle;
         const url = URL.createObjectURL(blob); pcUrls.push(url); img.src = url;
@@ -8717,7 +8723,8 @@ ${corpo}
     assessments: () => avList(),
     jp7: a => avJp7(a),
     composition: a => avComposition(a),
-    backupKeys: () => Object.keys(localStorage).filter(k => k.startsWith(AV_BACKUP_PREFIX))
+    backupKeys: () => Object.keys(localStorage).filter(k => k.startsWith(AV_BACKUP_PREFIX)),
+    importPhotoPack: data => avImportPhotoPack(data)
   });
 
   avBuildInputs();
@@ -8785,6 +8792,101 @@ ${corpo}
     }
     save();   /* o save() já redesenha as miniaturas — chamar renderAvPhotos() aqui duplicava a figura */
     if (n) notify(`${n} foto(s) adicionada(s).`);
+  });
+  /* ---- importacao de pacote de fotos (JSON com dataUrl base64) ---- */
+  async function avDataUrlToBlob(dataUrl){
+    if (typeof dataUrl !== 'string' || !/^data:image\//i.test(dataUrl)) throw new Error('dataUrl invalido');
+    const r = await fetch(dataUrl);
+    const b = await r.blob();
+    if (!b || !/^image\//.test(b.type || '')) throw new Error('blob invalido');
+    return b;
+  }
+  async function avImportPhotoPack(data){
+    if (!data || data.pacote !== 'fotos' || !Array.isArray(data.alunos)) throw new Error('formato');
+    avList();
+    let total = 0, puladas = 0;
+    let alvoAtual = null;
+    for (const imp of data.alunos){
+      const nome = String((imp && imp.nome) || '').trim();
+      if (!nome) continue;
+      let target = state.students.find(s => avNormName(s.name) === avNormName(nome));
+      if (!target){
+        const it = avTokens(nome);
+        const cands = state.students.filter(s => { const st = avTokens(s.name); return avSubset(it, st) || avSubset(st, it); });
+        if (cands.length === 1) target = cands[0];
+      }
+      if (!target){
+        notify(`Aluno "${nome}" não encontrado no app. Fotos do pacote ignoradas.`, true);
+        continue;
+      }
+      const fotos = Array.isArray(imp.fotos) ? imp.fotos : [];
+      if (!fotos.length) continue;
+      const dataPk = String(imp.data || '').slice(0, 10);
+      let a = avList().find(x => x.studentId === target.id && x.date === dataPk);
+      if (!a){
+        if (!confirm(`${target.name} não tem avaliação em ${dateFmt(dataPk)}. Criar uma avaliação nessa data para receber as fotos?`)) continue;
+        a = avBlank(target.id);
+        a.date = dataPk;
+        avList().push(a);
+      }
+      a.photos = a.photos || {front: [], side: [], back: []};
+      let nAluno = 0;
+      for (const f of fotos){
+        if (!f) continue;
+        const angulo = AV_ANGLES.some(x => x[0] === f.angulo) ? f.angulo : 'front';
+        if (!Array.isArray(a.photos[angulo])) a.photos[angulo] = [];
+        const nomeFoto = String(f.nome || 'foto.jpg');
+        const jaExiste = Object.keys(a.photos).some(k => (a.photos[k] || []).some(r => r && r.name === nomeFoto));
+        if (jaExiste){ puladas++; continue; }
+        let blob;
+        try { blob = await avDataUrlToBlob(f.dataUrl); } catch (e){ puladas++; continue; }
+        try {
+          const guard = await avShrink(blob);
+          if (guard && guard.size && guard.size < blob.size) blob = guard;
+        } catch (e){}
+        const key = uid();
+        try { await avPhotoPut(key, blob); }
+        catch (err){ notify('Não foi possível guardar a foto neste navegador.', true); break; }
+        a.photos[angulo].push({ id: key, name: nomeFoto, type: blob.type || 'image/jpeg', size: blob.size,
+          addedAt: new Date().toISOString() });
+        nAluno++; total++;
+      }
+      if (nAluno){
+        a.updatedAt = new Date().toISOString();
+        alvoAtual = { studentId: target.id, avId: a.id, nome: target.name };
+      }
+    }
+    save();
+    if (alvoAtual){
+      if (avStudentId === alvoAtual.studentId){
+        const sel = $('#avPhotoDate');
+        if (sel && [...sel.options].some(o => o.value === alvoAtual.avId)){
+          sel.value = alvoAtual.avId;
+          renderAvPhotoThumbs();
+        }
+        const card = $('#avPhotoList') && $('#avPhotoList').closest('article');
+        if (card) { try { card.scrollIntoView({behavior: 'smooth', block: 'start'}); } catch (e){} }
+      }
+      notify(`${total} foto(s) importada(s) para ${alvoAtual.nome}.`);
+    } else {
+      notify(puladas ? 'Nenhuma foto nova importada (já existiam ou formato inválido).' : 'Nenhuma foto importada.', true);
+    }
+    return { total, puladas, aluno: alvoAtual ? alvoAtual.nome : null };
+  }
+  $('#avPhotoPackBtn').addEventListener('click', () => $('#avPhotoPackFile').click());
+  $('#avPhotoPackFile').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      let data;
+      try { data = JSON.parse(await f.text()); }
+      catch (err){ throw new Error('json'); }
+      if (!data || data.pacote !== 'fotos' || !Array.isArray(data.alunos)) throw new Error('formato');
+      await avImportPhotoPack(data);
+    } catch (err){
+      notify(err && err.message === 'json' ? 'Arquivo de pacote inválido (não é um JSON válido).' : 'Arquivo de pacote de fotos inválido.', true);
+    }
   });
   $('#avImportBtn').addEventListener('click', () => $('#avImportFile').click());
   $('#avImportFile').addEventListener('change', async e => {
