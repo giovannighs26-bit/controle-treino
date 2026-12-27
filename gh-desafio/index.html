@@ -425,6 +425,24 @@
       <p class="hint" style="margin:8px 0 0">Quem abrir por esse link já entra conectado.</p>
     </div>
 
+    <h2>Ciclo do desafio</h2>
+    <div class="card">
+      <div class="row between" style="margin-bottom:10px">
+        <span class="muted">Início</span>
+        <b id="cfgInicioTxt">—</b>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>Fim do desafio</label>
+        <input type="date" id="cfgFim">
+      </div>
+      <div class="row between" style="margin-bottom:12px">
+        <span class="muted">Duração</span>
+        <b id="cfgDiasTxt">—</b>
+      </div>
+      <button class="btn gold block" id="btnSalvarCiclo">Salvar ciclo</button>
+      <p class="hint" style="margin:10px 0 0">A data vale para os três celulares. Ao estender, a meta de pontos é recalculada na mesma proporção.</p>
+    </div>
+
     <h2>Metas do check-in</h2>
     <div class="card">
       <div id="metasCfg"></div>
@@ -491,7 +509,7 @@
     <div class="card">
       <button class="btn ghost block" id="btnLimpar" style="color:var(--err)">Apagar dados deste aparelho</button>
       <p class="hint" style="margin-top:12px">
-        GH Desafio · v5.3 · build 17 · funciona offline. Os check-ins ficam neste aparelho até o envio concluir;
+        GH Desafio · v6.0 · build 18 · funciona offline. Os check-ins ficam neste aparelho até o envio concluir;
         apagar remove o histórico local, o que já foi para a planilha permanece lá.
       </p>
     </div>
@@ -534,8 +552,9 @@
 const PADRAO = {
   sala: "",
   inicio: "2026-01-05",
+  fim: "2027-01-12",
   dias: 30,
-  meta: 120,
+  meta: 200,
   metas: {
     cardio:   { on: true,  alvo: 20,   pts: 1 },
     agua:     { on: true,  alvo: 3,    pts: 1 },
@@ -597,6 +616,31 @@ const $fmt = (n) => Number(n || 0).toFixed(0);
 const esc = (v) => String(v == null ? "" : v)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function dataISO(v) { const d = new Date(String(v) + "T12:00:00"); return isNaN(d) ? null : d; }
+function diffDias(a, b) { return Math.round((dataISO(b) - dataISO(a)) / 86400000); }
+
+function diasCiclo() {
+  const ini = S.cfg.inicio, fim = S.cfg.fim;
+  if (ini && fim) {
+    const n = diffDias(ini, fim) + 1;
+    if (n > 0) return n;
+  }
+  return Number(S.cfg.dias) || 30;
+}
+
+function diaDoCiclo(quando) {
+  const ini = dataISO(S.cfg.inicio);
+  if (!ini) return 1;
+  const d = quando ? new Date(quando) : new Date();
+  const n = Math.floor((d - ini) / 86400000) + 1;
+  return Math.min(diasCiclo(), Math.max(1, n));
+}
+
+function metaSugerida(dias) {
+  return Math.max(10, Math.round((dias * 4) / 10) * 10);
+}
+
 function metaCiclo() { return Number(S.cfg.meta) || PADRAO.meta; }
 
 const MENSAGENS = {
@@ -606,6 +650,7 @@ const MENSAGENS = {
   url: "Endereço não encontrado (404). Use a URL que termina em /exec.",
   html: "O servidor devolveu uma página em vez de dados — quase sempre é a implantação sem acesso público.",
   timeout: "O banco demorou demais para responder. Tente de novo quando o sinal melhorar.",
+  permissao: "O banco recusou o acesso. No Console do Firebase: Realtime Database > Regras, deixe .read e .write como true.",
   rede: "Não consegui chegar no servidor. Verifique a internet.",
   desconhecido: "Resposta inesperada do servidor."
 };
@@ -615,6 +660,7 @@ function classificar(status, texto) {
   if (status === 404) return "url";
   if (/accounts\.google\.com|ServiceLogin|signin|Fazer login/i.test(t)) return "login";
   if (status >= 500 || /Erro no script|Erro ao executar|Exception|BackendError|server error|Traceback/i.test(t)) return "script";
+  if (/Permission denied|permission_denied/i.test(t)) return "permissao";
   if (status === 401 || status === 403) return "sem-acesso";
   if (/^\s*</.test(t)) return "html";
   return "desconhecido";
@@ -639,11 +685,37 @@ async function pedir(url, opts) {
 }
 
 function lerJson(r) {
-  try { return JSON.parse(r.texto); }
+  let d;
+  try { d = JSON.parse(r.texto); }
   catch (e) {
     throw { tipo: classificar(r.status, r.texto), status: r.status, ms: r.ms,
             amostra: String(r.texto || "").slice(0, 200) };
   }
+
+  // Firebase devolve 401/403 com {"error":"Permission denied"} — não é dado
+  if (r.status >= 400 || (d && typeof d === "object" && typeof d.error === "string")) {
+    const msg = String((d && d.error) || r.texto || "");
+    let tipo = classificar(r.status, r.texto);
+    if (/permission|denied|unauthorized|credential|forbidden/i.test(msg)) tipo = "permissao";
+    throw { tipo: tipo, status: r.status, ms: r.ms, amostra: msg.slice(0, 200) };
+  }
+  return d;
+}
+
+async function salvarMeta(patch) {
+  let atual = {};
+  try {
+    const m = lerJson(await pedir(salaUrl() + "/meta.json"));
+    if (m && typeof m === "object") atual = m;
+  } catch (e) {}
+
+  const novo = Object.assign({}, atual, patch || {});
+  const resp = await pedir(salaUrl() + "/meta.json", {
+    method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(novo)
+  });
+  if (resp.status >= 300) throw { tipo: classificar(resp.status, resp.texto), status: resp.status, ms: resp.ms };
+  return novo;
 }
 
 function guardarDiag(origem, d) {
@@ -1018,7 +1090,7 @@ function desenharDias(meus) {
   box.innerHTML = "";
   box.style.gap = "3px";
 
-  const dias = Number(S.cfg.dias) || 30;
+  const dias = diasCiclo();
   const inicio = new Date((S.cfg.inicio || iso(new Date())) + "T12:00:00");
   const porDia = {};
   let total = 0;
@@ -1086,13 +1158,13 @@ function desenharConquistas(meus, total, meta) {
   const cardioOk = meus.filter((r) => ehMetaOk(METAS[0], Number(r.cardio) || 0)).length;
   const sonoOk = meus.filter((r) => ehMetaOk(METAS[2], Number(r.sono) || 0)).length;
   const seq = sequenciaMax(meus);
-  const diasCiclo = Number(S.cfg.dias) || 30;
+  const totalDias = diasCiclo();
 
   const lista = [
     { ok: meus.length >= 1, t: "Primeiro check-in", d: "Dia 1 registrado." },
     { ok: seq >= 7, t: "7 dias seguidos", d: "Uma semana sem falhar." },
     { ok: seq >= 15, t: "15 dias seguidos", d: "Metade do desafio." },
-    { ok: seq >= diasCiclo, t: diasCiclo + " dias seguidos", d: "Ciclo completo, todos os dias." },
+    { ok: seq >= totalDias, t: totalDias + " dias seguidos", d: "Ciclo completo, todos os dias." },
     { ok: aguaOk >= 10, t: "Hidratação", d: "Bateu a meta de água em 10 dias." },
     { ok: sonoOk >= 10, t: "Sono em dia", d: "Bateu a meta de sono em 10 dias." },
     { ok: cardioOk >= 15, t: "Cardio em dia", d: "Bateu a meta de cardio em 15 dias." },
@@ -1328,6 +1400,7 @@ function aplicarConfig(c) {
   if (!c) return;
   if (c.meta != null) S.cfg.meta = c.meta;
   if (c.inicio) S.cfg.inicio = c.inicio;
+  if (c.fim) S.cfg.fim = c.fim;
   if (c.dias != null) S.cfg.dias = c.dias;
   if (c.metas) S.cfg.metas = Object.assign({}, S.cfg.metas, c.metas);
   LS.set("cfg", S.cfg);
@@ -1384,6 +1457,11 @@ $("#btnSalvarMetas").onclick = () => {
   const ciclo = Number($("#cfgMetaCiclo").value);
   if (ciclo > 0) S.cfg.meta = ciclo;
   LS.set("cfg", S.cfg);
+
+  if (temSala()) {
+    salvarMeta({ meta: S.cfg.meta, fim: S.cfg.fim }).catch(() => {});
+  }
+
   toast("Metas salvas · máx " + maxPontosDia() + " pts/dia");
   renderMetasCfg();
   renderCheckin();
@@ -1408,8 +1486,48 @@ function renderCfg() {
       (temSala() ? " · a lista vale para os três celulares" : " · só neste aparelho (sem conexão)");
   }
   renderMetasCfg();
+
+  const ini = $("#cfgInicioTxt");
+  if (ini) {
+    ini.textContent = S.cfg.inicio ? S.cfg.inicio.split("-").reverse().join("/") : "—";
+    const fimEl = $("#cfgFim");
+    if (fimEl && document.activeElement !== fimEl) fimEl.value = S.cfg.fim || "";
+    const d = $("#cfgDiasTxt");
+    if (d) d.textContent = diasCiclo() + " dias";
+  }
+
   atualizarChip();
 }
+
+$("#btnSalvarCiclo").onclick = async () => {
+  const novoFim = ($("#cfgFim").value || "").trim();
+  if (!novoFim) { toast("Informe a data final"); return; }
+
+  const antes = diasCiclo();
+  const metaAntes = metaCiclo();
+  S.cfg.fim = novoFim;
+  const depois = diasCiclo();
+
+  if (depois <= 0) { toast("A data final precisa ser depois do início", true); S.cfg.fim = null; return; }
+
+  if (depois !== antes) {
+    S.cfg.meta = Math.max(10, Math.round((metaAntes * depois) / antes / 10) * 10);
+  }
+  LS.set("cfg", S.cfg);
+
+  if (temSala()) {
+    try {
+      await salvarMeta({ fim: S.cfg.fim, meta: S.cfg.meta });
+      toast("Ciclo até " + novoFim.split("-").reverse().join("/") + " · meta " + S.cfg.meta + " pts");
+    } catch (e) {
+      toast("Salvo só neste aparelho: " + mensagemDe(e), true);
+    }
+  } else {
+    toast("Ciclo salvo neste aparelho");
+  }
+
+  renderCfg(); renderProgresso(); renderGrupo(); sincronizar(true);
+};
 
 async function testarSala() {
   if (!temSala()) return false;
@@ -1545,10 +1663,12 @@ async function resetGrupo() {
     await pedir(salaUrl() + "/regs.json", { method: "DELETE" });
 
     const marcador = new Date().toISOString();
-    await pedir(salaUrl() + "/meta.json", {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ inicio: iso(new Date()), reset: marcador })
-    });
+    const fimPadrao = iso(addDays(new Date(), 29));
+    await salvarMeta({ inicio: iso(new Date()), reset: marcador, fim: fimPadrao,
+                       meta: metaSugerida(30) });
+    S.cfg.fim = fimPadrao;
+    S.cfg.meta = metaSugerida(30);
+    LS.set("cfg", S.cfg);
     S.resetVisto = marcador;
     LS.set("resetvisto", marcador);
     zerarAparelho();
@@ -1588,10 +1708,7 @@ async function apagarHoje() {
   if (temSala()) {
     try {
       const marcador = new Date().toISOString();
-      await pedir(salaUrl() + "/meta.json", {
-        method: "PUT", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ limparDia: hoje, limparEm: marcador })
-      });
+      await salvarMeta({ limparDia: hoje, limparEm: marcador });
       S.limpoDia = hoje;
       LS.set("limpodia", hoje);
     } catch (e) {}
@@ -2073,13 +2190,11 @@ function gerarCard() {
     x.font = F("800", 82);
     x.fillText("GH PERFORMANCE", 80, 215);
 
-    const inicio = new Date((S.cfg.inicio || iso(new Date())) + "T12:00:00");
-    const dia = Math.min(Number(S.cfg.dias) || 30,
-      Math.max(1, Math.floor((new Date() - inicio) / 86400000) + 1));
+    const dia = diaDoCiclo();
 
     x.fillStyle = "#8b93a1";
     x.font = F("500", 30);
-    x.fillText("Dia " + dia + " de " + (Number(S.cfg.dias) || 30) + "  ·  meta " +
+    x.fillText("Dia " + dia + " de " + diasCiclo() + "  ·  meta " +
       metaCiclo() + " pts", 80, 270);
 
     x.strokeStyle = "#262a33"; x.lineWidth = 2;
@@ -2198,6 +2313,9 @@ function atualizarChip() {
   if (!temSala()) { dot.className = "dot"; $("#syncTxt").textContent = "só local"; }
   else if (pend) { dot.className = "dot pend"; $("#syncTxt").textContent = pend + " pendente" + (pend > 1 ? "s" : ""); }
   else if (navigator.onLine === false) { dot.className = "dot off"; $("#syncTxt").textContent = "offline"; }
+  else if (S.diag && S.diag.tipo === "permissao" && (!S.lastOk || new Date(S.diag.em) > new Date(S.lastOk))) {
+    dot.className = "dot off"; $("#syncTxt").textContent = "acesso negado";
+  }
   else if (S.lastOk) { dot.className = "dot ok"; $("#syncTxt").textContent = "sincronizado"; }
   else { dot.className = "dot pend"; $("#syncTxt").textContent = "sem conexão"; }
   const p = $("#cfgPend"); if (p) p.textContent = pend;
@@ -2234,11 +2352,14 @@ async function sincronizar(silencioso) {
         const nomesDosRegistros = Object.values(S.remoto || {}).map((r) => r && r.aluno).filter(Boolean);
         const uniao = Array.from(new Set([].concat(S.roster, noBanco, nomesDosRegistros)));
 
-        if (uniao.length !== S.roster.length) {
+        const mesmoConjunto = uniao.length === S.roster.length &&
+          uniao.every((n) => S.roster.some((x) => so(x) === so(n)));
+        if (!mesmoConjunto) {
           S.roster = uniao;
           LS.set("roster", S.roster);
         }
-        if (uniao.length > noBanco.length) {
+        const faltaNoBanco = uniao.some((n) => !noBanco.some((x) => so(x) === so(n)));
+        if (faltaNoBanco) {
           await pedir(salaUrl() + "/alunos.json", {
             method: "PUT", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nomes: uniao, em: new Date().toISOString() })
@@ -2271,6 +2392,32 @@ async function sincronizar(silencioso) {
       if (meta && meta.inicio && meta.inicio !== S.cfg.inicio) {
         S.cfg.inicio = meta.inicio;
         LS.set("cfg", S.cfg);
+      }
+
+      // fim do ciclo e meta de pontos: compartilhados
+      if (meta && meta.fim) {
+        if (meta.fim !== S.cfg.fim) { S.cfg.fim = meta.fim; LS.set("cfg", S.cfg); }
+      } else if (meta && meta.inicio) {
+        const fim = (S.cfg.fim && S.cfg.fim >= iso(new Date())) ? S.cfg.fim : PADRAO.fim;
+        S.cfg.fim = fim; LS.set("cfg", S.cfg);
+        try { await salvarMeta({ fim: fim }); } catch (e) {}
+      }
+
+      if (meta && meta.meta) {
+        if (Number(meta.meta) !== Number(S.cfg.meta)) { S.cfg.meta = Number(meta.meta); LS.set("cfg", S.cfg); }
+      } else if (meta && meta.inicio) {
+        const m = metaSugerida(diasCiclo());
+        S.cfg.meta = m; LS.set("cfg", S.cfg);
+        try { await salvarMeta({ meta: m }); } catch (e) {}
+      }
+
+      // registros locais que sumiram do banco voltam a subir
+      if (!erroLeitura && S.regs.length) {
+        let faltando = 0;
+        S.regs.forEach((r) => {
+          if (r.sync === 1 && !(S.remoto && S.remoto[r.id])) { r.sync = 0; faltando++; }
+        });
+        if (faltando) LS.set("regs", S.regs);
       }
     } catch (e) {
       if (e && e.tipo) guardarDiag("leitura", e);
@@ -2356,7 +2503,7 @@ async function sincronizar(silencioso) {
   }
 
   const erro = erroEnvio || erroLeitura;
-  if (!erroEnvio) { S.lastOk = Date.now(); LS.set("lastok", S.lastOk); }
+  if (!erro) { S.lastOk = Date.now(); LS.set("lastok", S.lastOk); }
   LS.set("regs", S.regs);
 
   atualizarChip(); renderLista(); renderGrupo(); renderProgresso(); renderCfg(); renderAval();
