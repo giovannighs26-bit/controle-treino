@@ -477,7 +477,7 @@
     .av-arrow.up{color:#0f2a1a;background:var(--ok)}
     .av-arrow.down{color:#2c1210;background:var(--danger)}
     .av-arrow.flat{color:var(--muted);background:#24312a}
-    .av-cmp{width:100%;border-collapse:collapse}
+    .av-cmp{width:100%;border-collapse:collapse;min-width:0}
     .av-cmp th,.av-cmp td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px}
     .av-cmp th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#101813}
     .av-cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1006,6 +1006,21 @@
       .sp-list{max-height:260px}
       .sp-peso{font-size:13px;padding:3px 8px}
     }
+
+    /* ===== COMPARACAO DE AVALIACOES: destaque e tabela ===== */
+    .av-cmp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:12px}
+    .av-cmp-card{border:1px solid var(--line);border-radius:13px;background:#101813;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+    .av-cmp-card span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+    .av-cmp-card strong{font-size:15px;font-variant-numeric:tabular-nums}
+    .av-cmp-card em{font-style:normal;font-size:11.5px;font-weight:800}
+    .av-cmp-card em.up{color:var(--ok)}
+    .av-cmp-card em.down{color:var(--danger)}
+    .av-cmp-card em.flat{color:var(--muted)}
+    .av-cmp .av-pct{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+    .av-cmp .av-sec td{background:#16211a;color:var(--accent2);font-size:10.5px;font-weight:800;
+      text-transform:uppercase;letter-spacing:.06em;padding:7px 8px}
+    .av-delta.good{color:var(--ok)}
+    .av-delta.bad{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -6802,6 +6817,7 @@ ${corpo}
     if (!a) return notify('Selecione uma avaliação.', true);
     const s = state.students.find(x => x.id === a.studentId);
     const c = avComposition(a), bmi = avBmi(a), sum = avFoldSum(a);
+    const prev = avPrevOf(a);
     const lin = (k, v) => `<div><span>${esc(k)}</span><b>${v}</b></div>`;
     const medidas = AV_MEASURES.map(([k, label]) => {
       const v = avNum((a.measures || {})[k]);
@@ -6829,6 +6845,36 @@ ${corpo}
         else fotosAvulsas = `<p>Fotos disponíveis no aplicativo.</p>`;
       }
     } catch (e){}
+    /* ---- comparacao com a avaliacao anterior ---- */
+    let comparacao = '';
+    if (prev){
+      const rows = avCmpRows(a, prev).filter(r => r.diff !== null);
+      const dias = avDaysBetween(prev.date, a.date);
+      const sinal = (v, dec, un) => (v > 0 ? '+' : v < 0 ? '-' : '') + avFmt(Math.abs(v), dec) + (un ? ' ' + un : '');
+      const destaques = rows.filter(r => /^(Peso|% de gordura|Massa magra|Cintura|Soma 7 dobras)$/.test(r.label));
+      const resumo = destaques.map(r =>
+        `${r.label}: ${avFmt(r.antes, r.dec)}${r.unit ? ' ' + r.unit : ''} para ${avFmt(r.atual, r.dec)}${r.unit ? ' ' + r.unit : ''} (${sinal(r.diff, r.dec, r.unit)})`
+      ).join(' · ');
+      const linha = r => {
+        const vari = r.diff === null ? '—'
+          : sinal(r.diff, r.dec, r.unit) + (r.good === 1 ? ' (melhor)' : r.good === -1 ? ' (atenção)' : ' (estável)');
+        return `<tr><td>${esc(r.label)}</td>
+          <td class="n">${r.antes === null ? '—' : avFmt(r.antes, r.dec) + (r.unit ? ' ' + r.unit : '')}</td>
+          <td class="n">${r.atual === null ? '—' : avFmt(r.atual, r.dec) + (r.unit ? ' ' + r.unit : '')}</td>
+          <td class="n ${r.good === 1 ? 'ok' : r.good === -1 ? 'warn' : ''}">${vari}</td>
+          <td class="n">${r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + avFmt(r.pct) + '%'}</td></tr>`;
+      };
+      comparacao = `
+      <h2>Comparação com a avaliação anterior</h2>
+      <p><b>Anterior:</b> ${dateFmt(prev.date)} &nbsp;·&nbsp; <b>Atual:</b> ${dateFmt(a.date)}${dias !== null && dias > 0 ? ` &nbsp;·&nbsp; <b>${dias} dia${dias === 1 ? '' : 's'}</b>` : ''}</p>
+      ${resumo ? `<p>${esc(resumo)}</p>` : ''}
+      <table><thead><tr><th>Indicador</th><th class="n">Anterior</th><th class="n">Atual</th><th class="n">Variação</th><th class="n">%</th></tr></thead>
+      <tbody>${rows.length ? rows.map(linha).join('') : '<tr><td colspan="5">Sem indicadores comparáveis entre as duas avaliações.</td></tr>'}</tbody></table>`;
+    } else {
+      comparacao = `
+      <h2>Comparação com a avaliação anterior</h2>
+      <p>Primeira avaliação deste aluno — ainda não existe uma avaliação anterior para comparar.</p>`;
+    }
     const corpo = `
       <div class="meta">
         ${lin('Aluno', esc(s ? s.name : '—'))}
@@ -6848,6 +6894,7 @@ ${corpo}
         <tr><td>Soma das 7 dobras</td><td class="n">${sum === null ? '—' : avFmt(sum, 0) + ' mm'}</td></tr>
         ${c.jp ? `<tr><td>Densidade corporal</td><td class="n">${avFmt(c.jp.density, 5)}</td></tr>` : ''}
       </tbody></table>
+      ${comparacao}
       ${medidas ? `<h2>Perimetria</h2><table><tbody>${medidas}</tbody></table>` : ''}
       ${dobras ? `<h2>Dobras cutâneas</h2><table><tbody>${dobras}</tbody></table>` : ''}
       ${a.notes ? `<h2>Observações</h2><p>${esc(a.notes)}</p>` : ''}
@@ -7969,6 +8016,47 @@ ${corpo}
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); }
   function avFind(id){ return avList().find(a => a.id === id) || null; }
   function avLatest(id){ const l = avFor(id); return l.length ? l[0] : null; }
+  /* Avaliacao anterior a "a" (mesmo aluno, data menor). null quando e a primeira. */
+  function avPrevOf(a){
+    if (!a) return null;
+    const asc = avFor(a.studentId).slice().sort((x, y) =>
+      String(x.date || '').localeCompare(String(y.date || '')) ||
+      String(x.createdAt || '').localeCompare(String(y.createdAt || '')) ||
+      String(x.id || '').localeCompare(String(y.id || '')));
+    const i = asc.findIndex(x => x.id === a.id);
+    if (i > 0) return asc[i - 1];
+    if (i === 0) return null;
+    const antes = asc.filter(x => x.id !== a.id && String(x.date || '') <= String(a.date || ''));
+    return antes.length ? antes[antes.length - 1] : null;
+  }
+  function avDaysBetween(d1, d2){
+    const t1 = new Date(String(d1 || '') + 'T12:00:00'), t2 = new Date(String(d2 || '') + 'T12:00:00');
+    if (isNaN(t1) || isNaN(t2)) return null;
+    return Math.round((t2 - t1) / 86400000);
+  }
+  /* Linhas comparando anterior -> atual. good: 1 melhorou, -1 atencao, 0 igual */
+  function avCmpRows(atual, anterior){
+    const ra = avMetricRows(atual), rb = avMetricRows(anterior);
+    const out = [];
+    ra.forEach((r, i) => {
+      const va = r[1], vb = rb[i][1];
+      if (va === null && vb === null) return;
+      const diff = (va !== null && vb !== null) ? va - vb : null;
+      const pct = (diff !== null && vb !== 0) ? (diff / vb) * 100 : null;
+      const desceBom = !/massa magra/i.test(r[0]);
+      let good = 0;
+      if (diff !== null && Math.abs(diff) > 0.0001) good = ((diff > 0) !== desceBom) ? 1 : -1;
+      out.push({ label: r[0], atual: va, antes: vb, unit: r[2], dec: r[3], diff, pct, good });
+    });
+    return out;
+  }
+  function avDeltaHtml(atual, antes, unit, dec, label){
+    if (atual === null || antes === null) return '';
+    const d = atual - antes;
+    if (Math.abs(d) < 0.0001) return '<div class="av-src av-delta">= sem variação</div>';
+    const good = /massa magra/i.test(label) ? d > 0 : d < 0;
+    return `<div class="av-src av-delta ${good ? 'good' : 'bad'}">${d > 0 ? '▲' : '▼'} ${d > 0 ? '+' : ''}${avFmt(d, dec)}${unit ? ' ' + unit : ''} vs anterior</div>`;
+  }
 
   /* ---- cálculos ---- */
   function avAgeAt(a){
@@ -8241,15 +8329,16 @@ ${corpo}
     const host = $('#avResults'), miss = $('#avMissing');
     if (!a){ host.innerHTML = '<div class="empty" style="grid-column:span 4">Sem avaliação selecionada.</div>'; miss.textContent = ''; return; }
     const c = avComposition(a), bmi = avBmi(a), sum = avFoldSum(a);
-    const card = (v, label, extra) => `<div class="metric"><strong>${v}</strong><span>${label}</span>${extra ? `<div class="av-src">${extra}</div>` : ''}</div>`;
+    const pv = avPrevOf(a), pc = pv ? avComposition(pv) : null;
+    const card = (v, label, extra, delta) => `<div class="metric"><strong>${v}</strong><span>${label}</span>${delta || ''}${extra ? `<div class="av-src">${extra}</div>` : ''}</div>`;
     host.innerHTML =
-      card(a.weight === null ? '—' : avFmt(a.weight) + ' kg', 'Peso') +
-      card(bmi === null ? '—' : avFmt(bmi), 'IMC', avBmiClass(bmi)) +
-      card(c.bf === null ? '—' : avFmt(c.bf) + '%', '% de gordura', c.src ? 'valor ' + c.src : 'não calculado') +
-      card(c.fatMass === null ? '—' : avFmt(c.fatMass) + ' kg', 'Massa gorda') +
-      card(c.leanMass === null ? '—' : avFmt(c.leanMass) + ' kg', 'Massa magra') +
-      card(sum === null ? '—' : avFmt(sum, 0) + ' mm', 'Soma das 7 dobras') +
-      card(c.jp ? avFmt(c.jp.density, 5) : '—', 'Densidade corporal');
+      card(a.weight === null ? '—' : avFmt(a.weight) + ' kg', 'Peso', '', avDeltaHtml(avNum(a.weight), pv ? avNum(pv.weight) : null, 'kg', 1, 'Peso')) +
+      card(bmi === null ? '—' : avFmt(bmi), 'IMC', avBmiClass(bmi), avDeltaHtml(bmi, pv ? avBmi(pv) : null, '', 1, 'IMC')) +
+      card(c.bf === null ? '—' : avFmt(c.bf) + '%', '% de gordura', c.src ? 'valor ' + c.src : 'não calculado', avDeltaHtml(c.bf, pc ? pc.bf : null, '%', 1, '% de gordura')) +
+      card(c.fatMass === null ? '—' : avFmt(c.fatMass) + ' kg', 'Massa gorda', '', avDeltaHtml(c.fatMass, pc ? pc.fatMass : null, 'kg', 1, 'Massa gorda')) +
+      card(c.leanMass === null ? '—' : avFmt(c.leanMass) + ' kg', 'Massa magra', '', avDeltaHtml(c.leanMass, pc ? pc.leanMass : null, 'kg', 1, 'Massa magra')) +
+      card(sum === null ? '—' : avFmt(sum, 0) + ' mm', 'Soma das 7 dobras', '', avDeltaHtml(sum, pv ? avFoldSum(pv) : null, 'mm', 0, 'Soma 7 dobras')) +
+      card(c.jp ? avFmt(c.jp.density, 5) : '—', 'Densidade corporal', '', '');
     const missing = avMissing(a);
     miss.textContent = c.jp
       ? `Calculado por Jackson & Pollock (7 dobras) + Siri, com ${avAgeAt(a)} anos.`
@@ -8263,8 +8352,11 @@ ${corpo}
     selA.innerHTML = opts || '<option value="">—</option>';
     selB.innerHTML = opts || '<option value="">—</option>';
     if (list.length){
-      selA.value = (avCmpTouched && list.some(a => a.id === kA)) ? kA : list[list.length - 1].id;
-      selB.value = (avCmpTouched && list.some(a => a.id === kB)) ? kB : list[0].id;
+      /* padrao: a anterior (2a mais recente) contra a atual (mais recente) */
+      const atual = list[0].id;
+      const anterior = (list[1] || list[0]).id;
+      selA.value = (avCmpTouched && list.some(a => a.id === kA)) ? kA : anterior;
+      selB.value = (avCmpTouched && list.some(a => a.id === kB)) ? kB : atual;
     }
     avPaintCompare();
   }
@@ -8298,29 +8390,47 @@ ${corpo}
     const host = $('#avCmpTable');
     if (!A || !B){ host.innerHTML = '<div class="empty">Selecione duas avaliações.</div>'; drawAvChart(); return; }
     const ra = avMetricRows(A), rb = avMetricRows(B);
-    let html = `<div class="table-wrap"><table class="av-cmp"><thead><tr>
-      <th>Indicador</th><th class="n">${dateFmt(A.date)}</th><th class="n">${dateFmt(B.date)}</th>
-      <th class="n">Diferença</th><th class="n">%</th></tr></thead><tbody>`;
+    const rows = [];
     ra.forEach((row, i) => {
       const label = row[0], va = row[1], un = row[2], dec = row[3], vb = rb[i][1];
       if (va === null && vb === null) return;
       const diff = (va !== null && vb !== null) ? vb - va : null;
       const pct = (diff !== null && va !== 0) ? (diff / va) * 100 : null;
-      let arrow = '<span class="av-arrow flat">=</span>';
-      if (diff !== null && Math.abs(diff) > 0.0001){
-        const good = /massa magra/i.test(label) ? diff > 0 : diff < 0;
-        arrow = `<span class="av-arrow ${good ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'}</span>`;
-      }
-      html += `<tr><td>${esc(label)}</td>
-        <td class="n">${va === null ? '—' : avFmt(va, dec) + (un ? ' ' + un : '')}</td>
-        <td class="n">${vb === null ? '—' : avFmt(vb, dec) + (un ? ' ' + un : '')}</td>
-        <td class="n">${diff === null ? '—' : (diff > 0 ? '+' : '') + avFmt(diff, dec) + (un ? ' ' + un : '')} ${arrow}</td>
-        <td class="n">${pct === null ? '—' : (pct > 0 ? '+' : '') + avFmt(pct) + '%'}</td></tr>`;
+      const good = (diff !== null && Math.abs(diff) > 0.0001) ? (/massa magra/i.test(label) ? diff > 0 : diff < 0) : null;
+      rows.push({ label, va, vb, un, dec, diff, pct, good, comp: i < 6 });
     });
-    html += '</tbody></table></div>';
+    const destaques = rows.filter(r => /^(Peso|% de gordura|Massa magra|Cintura)$/.test(r.label) && r.diff !== null);
+    const chips = destaques.map(r => {
+      const cls = r.good === null ? 'flat' : (r.good ? 'up' : 'down');
+      const arrow = r.diff === null || Math.abs(r.diff) < 0.0001 ? '=' : (r.diff > 0 ? '▲' : '▼');
+      const varTxt = r.diff === null ? '—' : `${arrow} ${r.diff > 0 ? '+' : ''}${avFmt(r.diff, r.dec)}${r.un ? ' ' + r.un : ''}${r.pct === null ? '' : ` · ${r.pct > 0 ? '+' : ''}${avFmt(r.pct)}%`}`;
+      return `<div class="av-cmp-card"><span>${esc(r.label)}</span>
+        <strong>${r.vb === null ? '—' : avFmt(r.vb, r.dec) + (r.un ? ' ' + r.un : '')}</strong>
+        <em class="${cls}">${varTxt}</em></div>`;
+    }).join('');
+    const linha = r => {
+      const arrow = r.diff === null || Math.abs(r.diff) < 0.0001
+        ? '<span class="av-arrow flat">=</span>'
+        : `<span class="av-arrow ${r.good ? 'up' : 'down'}">${r.diff > 0 ? '▲' : '▼'}</span>`;
+      const pct = r.pct === null ? '' : `<div class="av-pct">${r.pct > 0 ? '+' : ''}${avFmt(r.pct)}%</div>`;
+      return `<tr><td>${esc(r.label)}</td>
+        <td class="n">${r.va === null ? '—' : avFmt(r.va, r.dec) + (r.un ? ' ' + r.un : '')}</td>
+        <td class="n">${r.vb === null ? '—' : avFmt(r.vb, r.dec) + (r.un ? ' ' + r.un : '')}</td>
+        <td class="n">${r.diff === null ? '—' : (r.diff > 0 ? '+' : '') + avFmt(r.diff, r.dec) + (r.un ? ' ' + r.un : '')} ${arrow}${pct}</td></tr>`;
+    };
+    const comp = rows.filter(r => r.comp).map(linha).join('');
+    const peri = rows.filter(r => !r.comp).map(linha).join('');
+    const head = `<thead><tr><th>Indicador</th><th class="n">${dateFmt(A.date)}</th>
+      <th class="n">${dateFmt(B.date)}</th><th class="n">Variação</th></tr></thead>`;
+    let html = chips ? `<div class="av-cmp-cards">${chips}</div>` : '';
+    html += `<div class="table-wrap"><table class="av-cmp">${head}<tbody>
+      <tr class="av-sec"><td colspan="4">Composição corporal</td></tr>${comp}
+      ${peri ? '<tr class="av-sec"><td colspan="4">Perimetria</td></tr>' + peri : ''}
+    </tbody></table></div>`;
     host.innerHTML = html;
     drawAvChart();
   }
+  
   function drawAvChart(){
     const cv = $('#avCmpChart'); if (!cv) return;
     const box = cv.parentElement;
@@ -8801,8 +8911,61 @@ ${corpo}
     if (!b || !/^image\//.test(b.type || '')) throw new Error('blob invalido');
     return b;
   }
+  function avNormPhotoAngle(v){
+    const s = String(v == null ? '' : v).trim().toLowerCase();
+    if (s === 'side' || s === 'lado' || s === 'lateral' || s === 'perfil') return 'side';
+    if (s === 'back' || s === 'costas' || s === 'posterior' || s === 'traseira') return 'back';
+    if (s === 'front' || s === 'frente' || s === 'frontal') return 'front';
+    return 'front';
+  }
+  function avNormalizePhotoPack(data){
+    let alunos = null;
+    if (Array.isArray(data)) alunos = data;
+    else if (data && typeof data === 'object' && Array.isArray(data.alunos)) alunos = data.alunos;
+    if (!alunos) throw new Error('formato');
+    const out = [];
+    for (const imp of alunos){
+      if (!imp || typeof imp !== 'object') continue;
+      const rawFotos = Array.isArray(imp.fotos) ? imp.fotos
+        : (Array.isArray(imp.photos) ? imp.photos : []);
+      const fotos = rawFotos.filter(f => f && typeof f === 'object').map(f => ({
+        angulo: avNormPhotoAngle(f.angulo != null ? f.angulo : f.angle),
+        dataUrl: f.dataUrl || f.dataURL || f.data_url || f.url || '',
+        nome: String(f.nome || f.name || f.filename || 'foto.jpg')
+      }));
+      out.push(Object.assign({}, imp, {
+        nome: imp.nome || imp.name || imp.aluno || '',
+        data: imp.data || imp.dataAvaliacao || imp.date || '',
+        fotos
+      }));
+    }
+    return { pacote: 'fotos', alunos: out };
+  }
+  async function avReadPhotoPackFile(f){
+    let txt = null, lastErr = null;
+    try {
+      if (f && typeof f.text === 'function'){
+        const t = await f.text();
+        if (typeof t === 'string'){ txt = t; if (t.length) return t; }
+      }
+    } catch (err){ lastErr = err; }
+    try {
+      const t = await new Promise((resolve, reject) => {
+        if (typeof FileReader === 'undefined') return reject(new Error('FileReader indisponivel'));
+        const r = new FileReader();
+        r.onload = () => resolve(typeof r.result === 'string' ? r.result : '');
+        r.onerror = () => reject(r.error || new Error('Falha no FileReader'));
+        r.onabort = () => reject(new Error('Leitura cancelada'));
+        r.readAsText(f);
+      });
+      if (typeof t === 'string' && t.length) return t;
+      if (typeof t === 'string' && txt === null) txt = t;
+    } catch (err){ lastErr = err; }
+    if (typeof txt === 'string') return txt;
+    throw lastErr || new Error('Falha de leitura');
+  }
   async function avImportPhotoPack(data){
-    if (!data || data.pacote !== 'fotos' || !Array.isArray(data.alunos)) throw new Error('formato');
+    data = avNormalizePhotoPack(data);
     avList();
     let total = 0, puladas = 0;
     let alvoAtual = null;
@@ -8833,7 +8996,7 @@ ${corpo}
       let nAluno = 0;
       for (const f of fotos){
         if (!f) continue;
-        const angulo = AV_ANGLES.some(x => x[0] === f.angulo) ? f.angulo : 'front';
+        const angulo = avNormPhotoAngle(f.angulo);
         if (!Array.isArray(a.photos[angulo])) a.photos[angulo] = [];
         const nomeFoto = String(f.nome || 'foto.jpg');
         const jaExiste = Object.keys(a.photos).some(k => (a.photos[k] || []).some(r => r && r.name === nomeFoto));
@@ -8878,14 +9041,34 @@ ${corpo}
     const f = e.target.files[0];
     e.target.value = '';
     if (!f) return;
-    try {
-      let data;
-      try { data = JSON.parse(await f.text()); }
-      catch (err){ throw new Error('json'); }
-      if (!data || data.pacote !== 'fotos' || !Array.isArray(data.alunos)) throw new Error('formato');
-      await avImportPhotoPack(data);
-    } catch (err){
-      notify(err && err.message === 'json' ? 'Arquivo de pacote inválido (não é um JSON válido).' : 'Arquivo de pacote de fotos inválido.', true);
+    let txt;
+    try { txt = await avReadPhotoPackFile(f); }
+    catch (err){
+      notify('Não foi possível ler o arquivo do pacote de fotos. Tente baixá-lo novamente.', true);
+      return;
+    }
+    const limpo = String(txt || '').replace(/^\uFEFF/, '').trim();
+    if (!limpo){
+      notify(`Arquivo de pacote vazio (0 caractere(s) lido(s), ${f.size || 0} byte(s) no arquivo).`, true);
+      return;
+    }
+    let data;
+    try { data = JSON.parse(limpo); }
+    catch (err){
+      const inicio = limpo.slice(0, 60).replace(/\s+/g, ' ');
+      const ultimo = limpo.slice(-1);
+      notify(`Arquivo não é um JSON válido. Lido ${limpo.length} caractere(s) (${f.size || 0} byte(s)); início: "${inicio}"; último caractere: "${ultimo}". Verifique se o download não foi cortado.`, true);
+      return;
+    }
+    let pack;
+    try { pack = avNormalizePhotoPack(data); }
+    catch (err){
+      notify('JSON lido, mas o arquivo não está no formato de pacote de fotos (esperado: {pacote:"fotos", alunos:[...]}).', true);
+      return;
+    }
+    try { await avImportPhotoPack(pack); }
+    catch (err){
+      notify('Arquivo de pacote de fotos inválido.', true);
     }
   });
   $('#avImportBtn').addEventListener('click', () => $('#avImportFile').click());
