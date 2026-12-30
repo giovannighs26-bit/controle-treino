@@ -477,7 +477,7 @@
     .av-arrow.up{color:#0f2a1a;background:var(--ok)}
     .av-arrow.down{color:#2c1210;background:var(--danger)}
     .av-arrow.flat{color:var(--muted);background:#24312a}
-    .av-cmp{width:100%;border-collapse:collapse;min-width:0}
+    .av-cmp{width:100%;border-collapse:collapse}
     .av-cmp th,.av-cmp td{padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px}
     .av-cmp th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#101813}
     .av-cmp td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1007,20 +1007,319 @@
       .sp-peso{font-size:13px;padding:3px 8px}
     }
 
-    /* ===== COMPARACAO DE AVALIACOES: destaque e tabela ===== */
-    .av-cmp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:12px}
-    .av-cmp-card{border:1px solid var(--line);border-radius:13px;background:#101813;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
-    .av-cmp-card span{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
-    .av-cmp-card strong{font-size:15px;font-variant-numeric:tabular-nums}
-    .av-cmp-card em{font-style:normal;font-size:11.5px;font-weight:800}
-    .av-cmp-card em.up{color:var(--ok)}
-    .av-cmp-card em.down{color:var(--danger)}
-    .av-cmp-card em.flat{color:var(--muted)}
-    .av-cmp .av-pct{font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
-    .av-cmp .av-sec td{background:#16211a;color:var(--accent2);font-size:10.5px;font-weight:800;
-      text-transform:uppercase;letter-spacing:.06em;padding:7px 8px}
-    .av-delta.good{color:var(--ok)}
-    .av-delta.bad{color:var(--danger)}
+    /* =====================================================================
+       GH PERFORMANCE · REFRESH VISUAL 2027 (override no fim do CSS)
+       Tokens novos + acabamento. Nenhum ID/classe usado por JS foi alterado.
+       ===================================================================== */
+    :root{
+      --bg:#070b09;
+      --panel:#101713;
+      --panel2:#15201a;
+      --line:#243329;
+      --line-soft:#1a2721;
+      --text:#f3f7f4;
+      --muted:#94a69b;
+      --accent:#e2b44c;
+      --accent2:#f7dc8e;
+      --danger:#ef7a74;
+      --ok:#62d190;
+      --shadow:0 24px 54px -26px #000e, inset 0 1px 0 #ffffff09;
+      --radius:20px;
+      --gh-grad:linear-gradient(140deg,#fbe49a,#e2b44c 48%,#b07f1d);
+      --ring:0 0 0 3px #e2b44c38;
+      --soft:linear-gradient(165deg,#16221b,#101713 58%);
+    }
+    html{color-scheme:dark}
+    body{
+      font:15px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.004em;
+      background:
+        radial-gradient(1100px 620px at 88% -12%, #1b2d23 0, transparent 60%),
+        radial-gradient(900px 520px at -12% 6%, #12221a 0, transparent 55%),
+        var(--bg);
+      color:var(--text);
+    }
+    .app{max-width:1280px;padding-left:clamp(12px,2.6vw,22px);padding-right:clamp(12px,2.6vw,22px)}
+    *{scrollbar-width:thin;scrollbar-color:#2a3c32 transparent}
+    ::-webkit-scrollbar{width:10px;height:10px}
+    ::-webkit-scrollbar-thumb{background:#26382d;border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+    ::-webkit-scrollbar-track{background:transparent}
+
+    /* ---------- foco visível (acessibilidade) ---------- */
+    button:focus-visible,a:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+    input:focus-visible,textarea:focus-visible{outline:none}
+    .tab:focus-visible,.btn:focus-visible,.cp-filter:focus-visible,.cp-mood-btn:focus-visible,.ck-chip:focus-visible,.seg-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+    /* ---------- header ---------- */
+    .top{
+      gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:22px;
+      background:linear-gradient(135deg,#131f18e6,#0c130fdd);backdrop-filter:blur(12px);
+      box-shadow:var(--shadow);margin-bottom:14px;
+    }
+    .logo{width:46px;height:46px;border-radius:14px;font-size:16px;
+      box-shadow:0 12px 26px -10px #e2b44c80, inset 0 1px 0 #ffffff70}
+    .brand h1{font-size:19px;font-weight:800;letter-spacing:-.01em}
+    .brand p{font-size:9.5px;letter-spacing:.18em;color:var(--accent2);opacity:.82}
+    .student-picker{gap:8px}
+
+    /* ---------- cronômetro ---------- */
+    .chrono{background:#0a110dd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft);
+      box-shadow:none;border-radius:0 0 16px 16px;padding:8px 16px}
+    .chrono-time{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+    .chrono-btn{border-radius:11px;background:#111b15;transition:border-color .16s,background .16s,transform .12s;white-space:nowrap;grid-auto-flow:column;gap:4px;width:auto}
+    .chrono-btn:hover{background:#17241c}
+
+    /* ---------- abas ---------- */
+    .tabs-wrap{margin-bottom:4px}
+    .tabs{gap:6px;padding:6px 2px 14px}
+    .tab{
+      border:1px solid var(--line);background:#0f1813cc;color:var(--muted);
+      padding:9px 15px;border-radius:999px;font-size:13.5px;font-weight:600;
+      transition:border-color .18s,color .18s,background .18s,box-shadow .18s,transform .16s;
+    }
+    .tab:hover{border-color:#3a4f42;color:var(--text);transform:translateY(-1px)}
+    .tab.active{background:var(--gh-grad);border-color:transparent;color:#1b1405;font-weight:800;
+      box-shadow:0 10px 24px -12px #e2b44cb0}
+    .tabs-wrap::after{background:linear-gradient(90deg,rgba(7,11,9,0),rgba(7,11,9,.97))}
+
+    /* ---------- cards ---------- */
+    .grid{gap:15px}
+    .card{
+      background:var(--soft);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+      box-shadow:var(--shadow);transition:border-color .2s;
+    }
+    .card:hover{border-color:#2c3f34}
+    .card h2{font-size:17px;font-weight:800;letter-spacing:-.012em}
+    .card h3{color:var(--accent2);letter-spacing:.005em}
+    .card-head{gap:12px}
+
+    /* ---------- KPIs ---------- */
+    .summary{gap:10px}
+    .metric{
+      background:linear-gradient(160deg,#142019,#0b120e);border:1px solid var(--line-soft);
+      border-radius:16px;padding:14px 14px 13px;position:relative;overflow:hidden;
+      transition:border-color .18s,transform .18s,box-shadow .18s;
+    }
+    .metric::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;
+      background:var(--gh-grad);opacity:.7}
+    .metric strong{font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--text);font-variant-numeric:tabular-nums}
+    .metric span{font-size:9.5px;letter-spacing:.08em;font-weight:700}
+    .metric:hover{border-color:#3a4f42;transform:translateY(-2px);box-shadow:0 16px 30px -20px #000}
+    .metric:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+
+    /* ---------- botões ---------- */
+    .btn{
+      border-radius:12px;font-weight:800;letter-spacing:.004em;
+      background:var(--gh-grad);color:#1b1405;
+      box-shadow:0 10px 22px -14px #e2b44cb0;
+      transition:transform .12s,filter .18s,box-shadow .18s,border-color .18s,background .18s,color .18s;
+    }
+    .btn:hover{filter:brightness(1.06)}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#1a2820;border:1px solid #2e4135;color:var(--text);box-shadow:none}
+    .btn.secondary:hover{border-color:#49634f;filter:none;background:#1e2e25}
+    .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none}
+    .btn.ghost:hover{color:var(--text);border-color:#3d5145;filter:none}
+    .btn.danger{background:#3a1f1d;border:1px solid #6b3a36;color:#ffd9d7;box-shadow:none}
+    .btn.danger:hover{filter:brightness(1.12)}
+
+    /* ---------- formulários ---------- */
+    label{font-weight:600;letter-spacing:.01em}
+    input,select,textarea{
+      background:#0b120e;border:1px solid var(--line);border-radius:12px;
+      transition:border-color .16s,box-shadow .16s,background .16s;
+    }
+    input:hover,select:hover,textarea:hover{border-color:#33473a}
+    input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:var(--ring);background-color:#0c140f}
+    input::placeholder,textarea::placeholder{color:#6f8077}
+    select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#94a69b 50%),linear-gradient(135deg,#94a69b 50%,transparent 50%);
+      background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+    select option{background:#0d1511;color:var(--text)}
+
+    /* ---------- itens, badges, segmentos ---------- */
+    .item,.av-row,.al-row,.fin-hist-row,.fin-aluno-row{border-color:var(--line-soft);border-radius:14px}
+    .item{background:linear-gradient(160deg,#121c16,#0c130f)}
+    .empty{background:#0b120e66;border-radius:16px;border-color:var(--line)}
+    .badge{background:#1c2c22;color:var(--accent2);border:1px solid #2e4336}
+    .badge.off{background:#2a221d;color:#e0b48f;border-color:#453226}
+    .seg{background:#0b120e;border-color:var(--line-soft)}
+    .seg-btn{font-weight:700;transition:background .16s,color .16s}
+    .seg-btn.active{background:var(--gh-grad);color:#1b1405}
+    .toast{border-radius:14px;background:#17251d;border:1px solid #3c5a48;backdrop-filter:blur(8px)}
+    .modal{background:#020604cc;backdrop-filter:blur(6px);padding:16px}
+    .modal-box{border-radius:24px;border:1px solid var(--line);background:linear-gradient(170deg,#15211a,#0e1511);
+      padding:22px;box-shadow:0 40px 90px -30px #000}
+    .modal-head{margin-bottom:16px}
+    .close{border-radius:10px;width:36px;height:36px;display:grid;place-items:center;font-size:24px;line-height:1;transition:background .15s,color .15s}
+    .close:hover{background:#1a2820;color:var(--text)}
+    .aluno-fab{background:#111c16ee;backdrop-filter:blur(10px);border-color:var(--line);box-shadow:0 18px 38px -16px #000}
+    .aluno-fab-av{background:var(--gh-grad);color:#1b1405}
+
+    /* ---------- login ---------- */
+    .login-box{background:#0b130fe8;border:1px solid #e2b44c30;border-radius:26px;
+      box-shadow:0 44px 100px -34px #000, inset 0 1px 0 #ffffff0d;backdrop-filter:blur(16px)}
+    .gh-mark{border-radius:17px;box-shadow:0 12px 30px -10px #e2b44c88}
+    .login-box h2{font-weight:800;letter-spacing:-.01em}
+
+    /* ---------- gráficos / barras ---------- */
+    .bar-track{background:#0b120e}
+    .bar-fill{background:var(--gh-grad)}
+    .chart-box,.photo-compare{border-color:var(--line-soft);background:#0b120e}
+
+    /* ---------- responsivo ---------- */
+    @media(max-width:800px){
+      .card{padding:16px}
+      .top{padding:11px 12px;border-radius:18px}
+    }
+    @media(max-width:560px){
+      .top{gap:10px}
+      .logo{width:40px;height:40px;border-radius:12px;font-size:14px}
+      .brand h1{font-size:17px}
+      .brand p{font-size:8.5px;letter-spacing:.15em}
+      .tab{padding:8px 12px;font-size:12.5px}
+      .tabs{gap:5px;padding:4px 2px 12px}
+      .card{padding:15px;border-radius:18px}
+      .card h2{font-size:16px}
+      .hero-hi{font-size:22px}
+      .metric{padding:12px}
+      .metric strong{font-size:18px}
+      .btn{padding:10px 13px}
+      .modal-box{padding:16px;border-radius:20px}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+    }
+    @media print{
+      body{background:#fff!important}
+      .card,.top,.login-box{background:#fff!important;box-shadow:none!important;border-color:#ccc!important;backdrop-filter:none!important}
+    }
+
+    /* =====================================================================
+       CHECKPOINT SEMANAL
+       ===================================================================== */
+    .cp-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .cp-title{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .cp-eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+    .cp-week{font-size:25px;font-weight:800;letter-spacing:-.022em;line-height:1.15;margin:0}
+    .cp-range{font-size:12.5px;color:var(--muted)}
+    .cp-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .cp-nav .btn{min-width:42px;white-space:nowrap}
+    .cp-week-input{width:auto;min-width:154px;padding:9px 11px;font-weight:700}
+    .cp-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+    .cp-kpi{padding:13px 14px;border-radius:16px;border:1px solid var(--line-soft);background:linear-gradient(160deg,#142019,#0b120e);
+      position:relative;overflow:hidden;min-width:0;--cp-c:#3a4f42}
+    .cp-kpi::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--cp-c)}
+    .cp-kpi b{display:block;font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)}
+    .cp-kpi span{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:3px}
+    .cp-kpi.ok{--cp-c:var(--ok)} .cp-kpi.ok b{color:var(--ok)}
+    .cp-kpi.wait{--cp-c:var(--accent)} .cp-kpi.wait b{color:var(--accent2)}
+    .cp-kpi.bad{--cp-c:var(--danger)} .cp-kpi.bad b{color:var(--danger)}
+    .cp-kpi.info{--cp-c:#7aa7d8} .cp-kpi.info b{color:#a8c9ee}
+    .cp-list-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .cp-filters{display:flex;gap:6px;flex-wrap:wrap}
+    .cp-filter{border:1px solid var(--line);background:#0b120e;color:var(--muted);border-radius:999px;padding:6px 12px;
+      font-size:12px;font-weight:700;cursor:pointer;transition:border-color .16s,color .16s,background .16s}
+    .cp-filter:hover{border-color:#3d5145;color:var(--text)}
+    .cp-filter.on{background:var(--gh-grad);border-color:transparent;color:#1b1405}
+    .cp-list{display:grid;gap:8px;max-height:min(60vh,640px);overflow-y:auto;overflow-x:hidden;padding-right:2px}
+    .cp-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 14px;
+      border:1px solid var(--line-soft);border-left:3px solid #3a4f42;border-radius:16px;
+      background:linear-gradient(160deg,#121c16,#0c130f);transition:border-color .16s,transform .16s}
+    .cp-row:hover{border-color:#33483b;transform:translateY(-1px)}
+    .cp-row.st-feito{border-left-color:var(--ok)}
+    .cp-row.st-nao_feito{border-left-color:var(--danger)}
+    .cp-row.st-sem_treino,.cp-row.st-sem_contato{border-left-color:#7aa7d8}
+    .cp-row.st-pendente{border-left-color:#3a4f42}
+    .cp-who{display:flex;align-items:center;gap:11px;min-width:0}
+    .cp-av{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;flex:none;background:#1c2b22;
+      color:var(--accent2);font-weight:800;font-size:12px;border:1px solid var(--line);letter-spacing:.02em}
+    .cp-who-tx{min-width:0;display:flex;flex-direction:column;gap:4px}
+    .cp-who-tx b{font-size:14px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cp-who-meta{font-size:11.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}
+    .cp-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.02em;
+      padding:3px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+    .cp-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+    .cp-pill.feito{background:#0f2a1c;color:#7de0a8;border-color:#1e4a32}
+    .cp-pill.pendente{background:#231f12;color:var(--accent2);border-color:#463b1a}
+    .cp-pill.nao_feito{background:#2c1614;color:#ff9d97;border-color:#552724}
+    .cp-pill.sem_treino{background:#141f2b;color:#9fc4e8;border-color:#263a4f}
+    .cp-pill.sem_contato{background:#221b2c;color:#c7b1e8;border-color:#3d3052}
+    .cp-stats{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+    .cp-stat{display:flex;flex-direction:column;align-items:flex-end;min-width:54px}
+    .cp-stat b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .cp-stat span{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+    .cp-acts{display:flex;gap:6px;align-items:center}
+    .cp-acts .btn{padding:8px 12px;font-size:12px;white-space:nowrap}
+    .cp-acts .btn.cp-act-go{background:#1a2117;border-color:#4d4020;color:var(--accent2)}
+    .cp-acts .btn.cp-act-go:hover{background:#20281a;border-color:var(--accent);color:#ffe6a8}
+    .cp-empty{padding:26px 16px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted);font-size:13px;line-height:1.6}
+    .cp-hist-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .cp-hist-head h2{margin:0}
+    .cp-hist-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .cp-hist-pick label{margin:0}
+    .cp-hist-pick select{width:auto;min-width:190px;max-width:100%;padding:9px 30px 9px 11px}
+    .cp-hist-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+    .cp-hs{padding:12px 13px;border-radius:14px;border:1px solid var(--line-soft);background:#0b120e;min-width:0}
+    .cp-hs b{display:block;font-size:19px;font-weight:800;color:var(--accent2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cp-hs span{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-top:2px}
+    .cp-tl{display:grid;gap:8px}
+    .cp-tl-row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 12px;
+      border:1px solid var(--line-soft);border-radius:14px;background:#0b120e}
+    .cp-tl-row.pendente{border-style:dashed;opacity:.78}
+    .cp-tl-week{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .cp-tl-week b{font-size:12.5px;font-weight:800;letter-spacing:.01em}
+    .cp-tl-week span{font-size:11px;color:var(--muted)}
+    .cp-tl-body{display:flex;flex-wrap:wrap;gap:5px 14px;min-width:0;font-size:12px;color:var(--muted);align-items:center}
+    .cp-tl-body b{color:var(--text);font-weight:700}
+    .cp-tl-note{flex-basis:100%;font-size:12px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+    .cp-tl-note b{color:var(--accent2);font-weight:700}
+    .cp-tl-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+    .cp-tl-side .btn{padding:5px 10px;font-size:11px}
+    .cp-modal-box{width:min(100%,640px)}
+    .cp-form .field label{font-size:11px;font-weight:700;letter-spacing:.02em}
+    .cp-form input,.cp-form select,.cp-form textarea{min-height:44px}
+    .cp-form textarea{min-height:74px}
+    .cp-sec{padding-top:14px;margin-top:14px;border-top:1px solid var(--line-soft)}
+    .cp-sec:first-of-type{padding-top:0;margin-top:0;border-top:0}
+    .cp-sec-title{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0 0 10px}
+    .cp-mood{display:flex;gap:7px;flex-wrap:wrap}
+    .cp-mood-btn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:#0b120e;font-size:20px;
+      line-height:1;display:grid;place-items:center;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s;padding:0}
+    .cp-mood-btn:hover{border-color:#3d5145;transform:translateY(-1px)}
+    .cp-mood-btn.on{border-color:var(--accent);background:#1e2817;box-shadow:0 0 0 2px #e2b44c40}
+    .cp-form-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-soft)}
+    .cp-form-foot .btn{flex:0 1 auto}
+    .cp-hint{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+    .cp-hist-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    @media(max-width:900px){
+      .cp-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .cp-row{grid-template-columns:minmax(0,1fr) auto}
+      .cp-stats{grid-column:1/-1;justify-content:flex-start;gap:18px}
+      .cp-stat{align-items:flex-start}
+    }
+    @media(max-width:700px){
+      .cp-hist-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .cp-tl-row{grid-template-columns:1fr}
+      .cp-tl-side{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+    }
+    @media(max-width:560px){
+      .cp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .cp-week{font-size:20px}
+      .cp-row{grid-template-columns:1fr;gap:10px;padding:12px}
+      .cp-stats{grid-column:auto;gap:14px}
+      .cp-acts{width:100%}
+      .cp-acts .btn{flex:1;min-height:40px}
+      .cp-hist-pick{width:100%}
+      .cp-hist-pick select{flex:1;min-width:0}
+      .cp-hist-pick .btn{flex:1 1 100%}
+      .cp-nav{width:100%}
+      .cp-nav .btn{flex:1}
+      .cp-nav #cpToday{flex:1 1 100%}
+      .cp-week-input{flex:1 1 100%;order:-1;min-width:0}
+      .cp-form-foot .btn{flex:1 1 100%}
+    }
+
 </style>
 </head>
 <body>
@@ -1107,6 +1406,7 @@
       <button class="tab" data-page="grupo" data-short="Grupo">Treino em grupo</button>
       <button class="tab" data-page="history" data-short="Histórico">Histórico</button>
       <button class="tab" data-page="aval" data-short="Avaliação">Avaliação física</button>
+      <button class="tab" data-page="checkpoint" data-short="Checkpoint">Checkpoint</button>
       <button class="tab" data-page="financeiro" data-short="Financeiro">Financeiro</button>
       <button class="tab" data-page="data" data-short="Dados">Dados e backup</button>
       <button class="tab" data-page="geral" data-short="Geral">Geral</button>
@@ -1748,6 +2048,49 @@
       </div>
     </div>
 
+  <section class="page" id="checkpoint"><div class="grid">
+    <article class="card cp-hero">
+      <div class="cp-top">
+        <div class="cp-title">
+          <span class="cp-eyebrow">Checkpoint semanal</span>
+          <h2 class="cp-week" id="cpWeekTitle">Semana —</h2>
+          <span class="cp-range" id="cpWeekRange">—</span>
+        </div>
+        <div class="cp-nav" role="group" aria-label="Navegação por semana">
+          <button class="btn secondary" type="button" id="cpPrevWeek" title="Semana anterior" aria-label="Semana anterior">←</button>
+          <input class="cp-week-input" type="week" id="cpWeekInput" aria-label="Selecionar semana">
+          <button class="btn secondary" type="button" id="cpNextWeek" title="Próxima semana" aria-label="Próxima semana">→</button>
+          <button class="btn ghost" type="button" id="cpToday">Semana atual</button>
+        </div>
+      </div>
+      <div class="cp-kpis" id="cpKpis"></div>
+    </article>
+
+    <article class="card">
+      <div class="cp-list-head">
+        <div>
+          <h2 style="margin:0 0 3px">Todos os alunos</h2>
+          <p class="hint" id="cpListHint" style="margin:0">—</p>
+        </div>
+        <div class="cp-filters" id="cpFilters" role="group" aria-label="Filtrar por status"></div>
+      </div>
+      <div class="cp-list" id="cpList"></div>
+    </article>
+
+    <article class="card" id="cpHistCard">
+      <div class="cp-hist-head">
+        <h2>Histórico por aluno</h2>
+        <div class="cp-hist-pick">
+          <label for="cpHistStudent">Aluno</label>
+          <select id="cpHistStudent" aria-label="Aluno do histórico"></select>
+          <button class="btn secondary" type="button" id="cpHistPdf" title="Gerar PDF do checkpoint ou enviar no WhatsApp">📄 PDF / WhatsApp</button>
+        </div>
+      </div>
+      <div class="cp-hist-sum" id="cpHistSum"></div>
+      <div class="cp-tl" id="cpHistTl"></div>
+    </article>
+  </div></section>
+
     <section class="page" id="data"><div class="grid">
     <article class="card half"><h2>Backup local</h2>
       <p class="muted">Exporte <b>tudo</b> — alunos, fichas, treinos, periodizações, avaliações, financeiro e as fotos das avaliações — num único arquivo JSON.</p>
@@ -1929,6 +2272,72 @@
     <button class="btn secondary" type="button" id="sumHistoryBtn">Ver histórico</button>
   </div>
 </div></div>
+<div class="modal" id="cpModal" role="dialog" aria-modal="true" aria-labelledby="cpModalTitle"><div class="modal-box cp-modal-box">
+  <div class="modal-head">
+    <div>
+      <h2 id="cpModalTitle">Checkpoint</h2>
+      <p class="hint" id="cpModalSub" style="margin:2px 0 0">—</p>
+    </div>
+    <button class="close" type="button" id="cpClose" aria-label="Fechar">&times;</button>
+  </div>
+  <form id="cpForm" class="form cp-form" autocomplete="off">
+    <input type="hidden" id="cpStudentId">
+    <input type="hidden" id="cpWeekKey">
+    <div class="cp-sec span12">
+      <p class="cp-sec-title">Situação da semana</p>
+      <div class="form">
+        <div class="field span6"><label for="cpDate">Data do check-in</label><input type="date" id="cpDate"></div>
+        <div class="field span6"><label for="cpStatus">Status</label><select id="cpStatus">
+          <option value="feito">Feito</option>
+          <option value="nao_feito">Não feito</option>
+          <option value="sem_treino">Aluno sem treino ativo</option>
+          <option value="sem_contato">Sem contato</option>
+        </select></div>
+      </div>
+    </div>
+    <div class="cp-sec span12">
+      <p class="cp-sec-title">Peso e medidas</p>
+      <div class="form">
+        <div class="field span4"><label for="cpWeight">Peso (kg)</label><input type="text" id="cpWeight" inputmode="decimal" placeholder="Ex.: 72,5"></div>
+        <div class="field span4"><label for="cpWaist">Cintura (cm)</label><input type="text" id="cpWaist" inputmode="decimal" placeholder="Opcional"></div>
+        <div class="field span4"><label for="cpHip">Quadril (cm)</label><input type="text" id="cpHip" inputmode="decimal" placeholder="Opcional"></div>
+        <div class="field span4"><label for="cpChest">Peito (cm)</label><input type="text" id="cpChest" inputmode="decimal" placeholder="Opcional"></div>
+        <div class="field span4"><label for="cpArm">Braço (cm)</label><input type="text" id="cpArm" inputmode="decimal" placeholder="Opcional"></div>
+        <div class="field span4"><label for="cpThigh">Coxa (cm)</label><input type="text" id="cpThigh" inputmode="decimal" placeholder="Opcional"></div>
+      </div>
+    </div>
+    <div class="cp-sec span12">
+      <p class="cp-sec-title">Adesão aos treinos</p>
+      <div class="form">
+        <div class="field span6"><label for="cpWorkouts">Treinos feitos na semana</label><input type="number" id="cpWorkouts" min="0" max="30" step="1" inputmode="numeric" placeholder="0"></div>
+        <div class="field span6"><label for="cpAdherence">Adesão (%)</label><input type="number" id="cpAdherence" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100"></div>
+        <div class="field span12"><label>Nota da semana</label>
+          <div class="cp-mood" id="cpMood" role="group" aria-label="Nota de 1 a 5">
+            <button type="button" class="cp-mood-btn" data-mood="1" title="1 — Muito ruim" aria-label="Nota 1 de 5">😞</button>
+            <button type="button" class="cp-mood-btn" data-mood="2" title="2 — Ruim" aria-label="Nota 2 de 5">😕</button>
+            <button type="button" class="cp-mood-btn" data-mood="3" title="3 — Regular" aria-label="Nota 3 de 5">😐</button>
+            <button type="button" class="cp-mood-btn" data-mood="4" title="4 — Bom" aria-label="Nota 4 de 5">🙂</button>
+            <button type="button" class="cp-mood-btn" data-mood="5" title="5 — Excelente" aria-label="Nota 5 de 5">😄</button>
+          </div>
+          <input type="hidden" id="cpMoodValue" value="">
+        </div>
+      </div>
+      <p class="cp-hint" id="cpAdhHint"></p>
+    </div>
+    <div class="cp-sec span12">
+      <p class="cp-sec-title">Anotações</p>
+      <div class="form">
+        <div class="field span12"><label for="cpNotes">Observações</label><textarea id="cpNotes" placeholder="Como foi a semana, disposição, sono, dores, rotina..."></textarea></div>
+        <div class="field span12"><label for="cpNext">Próximo passo / ajuste</label><textarea id="cpNext" placeholder="O que ajustar na próxima semana"></textarea></div>
+      </div>
+    </div>
+    <div class="cp-form-foot span12">
+      <button class="btn danger" type="button" id="cpClear">Limpar registro</button>
+      <button class="btn ghost" type="button" id="cpCancel">Cancelar</button>
+      <button class="btn" type="submit" id="cpSave">Salvar checkpoint</button>
+    </div>
+  </form>
+</div></div>
 <div class="modal" id="studentModal"><div class="modal-box">
   <div class="modal-head"><h2 id="studentModalTitle">Cadastrar aluno</h2><button class="close" type="button" data-close>&times;</button></div>
   <form id="studentForm" class="form">
@@ -2032,7 +2441,7 @@
 
   let state = load();
 
-  function blank(){ return {version:1, auth:null, activeStudentId:null, students:[], plans:{}, sessions:[], periodizations:{}, checkins:{}, aprovacoes:{}, assessments:[], group:null, finance:null, alertaDias:7}; }
+  function blank(){ return {version:1, auth:null, activeStudentId:null, students:[], plans:{}, sessions:[], periodizations:{}, checkins:{}, checkpoints:{}, aprovacoes:{}, assessments:[], group:null, finance:null, alertaDias:7}; }
   function load(){
     try { const p = JSON.parse(localStorage.getItem(KEY)); if (p && Array.isArray(p.students)) return Object.assign(blank(), p); } catch(e){}
     return blank();
@@ -2938,6 +3347,7 @@
     if (id === 'fichas'){ renderPlans(); pzRender(); }
     if (id === 'montar') mtRender();
     if (id === 'financeiro'){ finRender(); setTimeout(() => { finDrawEvol(); finDrawDonut(); }, 40); }
+    if (id === 'checkpoint') cpRender();
     if (id === 'geral') geralRender();
   }
   $$('.tab').forEach(b => b.addEventListener('click', () => {
@@ -6817,7 +7227,6 @@ ${corpo}
     if (!a) return notify('Selecione uma avaliação.', true);
     const s = state.students.find(x => x.id === a.studentId);
     const c = avComposition(a), bmi = avBmi(a), sum = avFoldSum(a);
-    const prev = avPrevOf(a);
     const lin = (k, v) => `<div><span>${esc(k)}</span><b>${v}</b></div>`;
     const medidas = AV_MEASURES.map(([k, label]) => {
       const v = avNum((a.measures || {})[k]);
@@ -6845,36 +7254,6 @@ ${corpo}
         else fotosAvulsas = `<p>Fotos disponíveis no aplicativo.</p>`;
       }
     } catch (e){}
-    /* ---- comparacao com a avaliacao anterior ---- */
-    let comparacao = '';
-    if (prev){
-      const rows = avCmpRows(a, prev).filter(r => r.diff !== null);
-      const dias = avDaysBetween(prev.date, a.date);
-      const sinal = (v, dec, un) => (v > 0 ? '+' : v < 0 ? '-' : '') + avFmt(Math.abs(v), dec) + (un ? ' ' + un : '');
-      const destaques = rows.filter(r => /^(Peso|% de gordura|Massa magra|Cintura|Soma 7 dobras)$/.test(r.label));
-      const resumo = destaques.map(r =>
-        `${r.label}: ${avFmt(r.antes, r.dec)}${r.unit ? ' ' + r.unit : ''} para ${avFmt(r.atual, r.dec)}${r.unit ? ' ' + r.unit : ''} (${sinal(r.diff, r.dec, r.unit)})`
-      ).join(' · ');
-      const linha = r => {
-        const vari = r.diff === null ? '—'
-          : sinal(r.diff, r.dec, r.unit) + (r.good === 1 ? ' (melhor)' : r.good === -1 ? ' (atenção)' : ' (estável)');
-        return `<tr><td>${esc(r.label)}</td>
-          <td class="n">${r.antes === null ? '—' : avFmt(r.antes, r.dec) + (r.unit ? ' ' + r.unit : '')}</td>
-          <td class="n">${r.atual === null ? '—' : avFmt(r.atual, r.dec) + (r.unit ? ' ' + r.unit : '')}</td>
-          <td class="n ${r.good === 1 ? 'ok' : r.good === -1 ? 'warn' : ''}">${vari}</td>
-          <td class="n">${r.pct === null ? '—' : (r.pct > 0 ? '+' : '') + avFmt(r.pct) + '%'}</td></tr>`;
-      };
-      comparacao = `
-      <h2>Comparação com a avaliação anterior</h2>
-      <p><b>Anterior:</b> ${dateFmt(prev.date)} &nbsp;·&nbsp; <b>Atual:</b> ${dateFmt(a.date)}${dias !== null && dias > 0 ? ` &nbsp;·&nbsp; <b>${dias} dia${dias === 1 ? '' : 's'}</b>` : ''}</p>
-      ${resumo ? `<p>${esc(resumo)}</p>` : ''}
-      <table><thead><tr><th>Indicador</th><th class="n">Anterior</th><th class="n">Atual</th><th class="n">Variação</th><th class="n">%</th></tr></thead>
-      <tbody>${rows.length ? rows.map(linha).join('') : '<tr><td colspan="5">Sem indicadores comparáveis entre as duas avaliações.</td></tr>'}</tbody></table>`;
-    } else {
-      comparacao = `
-      <h2>Comparação com a avaliação anterior</h2>
-      <p>Primeira avaliação deste aluno — ainda não existe uma avaliação anterior para comparar.</p>`;
-    }
     const corpo = `
       <div class="meta">
         ${lin('Aluno', esc(s ? s.name : '—'))}
@@ -6894,7 +7273,6 @@ ${corpo}
         <tr><td>Soma das 7 dobras</td><td class="n">${sum === null ? '—' : avFmt(sum, 0) + ' mm'}</td></tr>
         ${c.jp ? `<tr><td>Densidade corporal</td><td class="n">${avFmt(c.jp.density, 5)}</td></tr>` : ''}
       </tbody></table>
-      ${comparacao}
       ${medidas ? `<h2>Perimetria</h2><table><tbody>${medidas}</tbody></table>` : ''}
       ${dobras ? `<h2>Dobras cutâneas</h2><table><tbody>${dobras}</tbody></table>` : ''}
       ${a.notes ? `<h2>Observações</h2><p>${esc(a.notes)}</p>` : ''}
@@ -7331,6 +7709,7 @@ ${corpo}
     if (state.plans) delete state.plans[id];
     if (state.periodizations) delete state.periodizations[id];
     if (state.checkins) delete state.checkins[id];
+    if (state.checkpoints) delete state.checkpoints[id];
     if (state.aprovacoes) delete state.aprovacoes[id];
     if (state.finance && state.finance.students) delete state.finance.students[id];
     if (state.group && Array.isArray(state.group.slots))
@@ -7448,6 +7827,10 @@ ${corpo}
     if (state.checkins && state.checkins[oid]){
       state.checkins[pid] = Object.assign({}, state.checkins[oid], state.checkins[pid] || {});
       delete state.checkins[oid];
+    }
+    if (state.checkpoints && state.checkpoints[oid]){
+      state.checkpoints[pid] = Object.assign({}, state.checkpoints[oid], state.checkpoints[pid] || {});
+      delete state.checkpoints[oid];
     }
     if (state.aprovacoes && state.aprovacoes[oid]){
       state.aprovacoes[pid] = Object.assign({}, state.aprovacoes[oid], state.aprovacoes[pid] || {});
@@ -7924,6 +8307,7 @@ ${corpo}
       state = {version:1, auth:state.auth, activeStudentId:data.activeStudentId || (data.students[0] && data.students[0].id) || null,
         students:data.students, sessions:data.sessions, plans:data.plans || {}, periodizations:data.periodizations || {},
         assessments:Array.isArray(data.assessments) ? data.assessments : [],
+        checkpoints:(data.checkpoints && typeof data.checkpoints === 'object' && !Array.isArray(data.checkpoints)) ? data.checkpoints : {},
         group: data.group || state.group || null,
         finance: (data.finance && typeof data.finance === 'object') ? data.finance : state.finance,
         seedApplied: data.seedApplied !== undefined ? data.seedApplied : state.seedApplied,
@@ -8016,47 +8400,6 @@ ${corpo}
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); }
   function avFind(id){ return avList().find(a => a.id === id) || null; }
   function avLatest(id){ const l = avFor(id); return l.length ? l[0] : null; }
-  /* Avaliacao anterior a "a" (mesmo aluno, data menor). null quando e a primeira. */
-  function avPrevOf(a){
-    if (!a) return null;
-    const asc = avFor(a.studentId).slice().sort((x, y) =>
-      String(x.date || '').localeCompare(String(y.date || '')) ||
-      String(x.createdAt || '').localeCompare(String(y.createdAt || '')) ||
-      String(x.id || '').localeCompare(String(y.id || '')));
-    const i = asc.findIndex(x => x.id === a.id);
-    if (i > 0) return asc[i - 1];
-    if (i === 0) return null;
-    const antes = asc.filter(x => x.id !== a.id && String(x.date || '') <= String(a.date || ''));
-    return antes.length ? antes[antes.length - 1] : null;
-  }
-  function avDaysBetween(d1, d2){
-    const t1 = new Date(String(d1 || '') + 'T12:00:00'), t2 = new Date(String(d2 || '') + 'T12:00:00');
-    if (isNaN(t1) || isNaN(t2)) return null;
-    return Math.round((t2 - t1) / 86400000);
-  }
-  /* Linhas comparando anterior -> atual. good: 1 melhorou, -1 atencao, 0 igual */
-  function avCmpRows(atual, anterior){
-    const ra = avMetricRows(atual), rb = avMetricRows(anterior);
-    const out = [];
-    ra.forEach((r, i) => {
-      const va = r[1], vb = rb[i][1];
-      if (va === null && vb === null) return;
-      const diff = (va !== null && vb !== null) ? va - vb : null;
-      const pct = (diff !== null && vb !== 0) ? (diff / vb) * 100 : null;
-      const desceBom = !/massa magra/i.test(r[0]);
-      let good = 0;
-      if (diff !== null && Math.abs(diff) > 0.0001) good = ((diff > 0) !== desceBom) ? 1 : -1;
-      out.push({ label: r[0], atual: va, antes: vb, unit: r[2], dec: r[3], diff, pct, good });
-    });
-    return out;
-  }
-  function avDeltaHtml(atual, antes, unit, dec, label){
-    if (atual === null || antes === null) return '';
-    const d = atual - antes;
-    if (Math.abs(d) < 0.0001) return '<div class="av-src av-delta">= sem variação</div>';
-    const good = /massa magra/i.test(label) ? d > 0 : d < 0;
-    return `<div class="av-src av-delta ${good ? 'good' : 'bad'}">${d > 0 ? '▲' : '▼'} ${d > 0 ? '+' : ''}${avFmt(d, dec)}${unit ? ' ' + unit : ''} vs anterior</div>`;
-  }
 
   /* ---- cálculos ---- */
   function avAgeAt(a){
@@ -8329,16 +8672,15 @@ ${corpo}
     const host = $('#avResults'), miss = $('#avMissing');
     if (!a){ host.innerHTML = '<div class="empty" style="grid-column:span 4">Sem avaliação selecionada.</div>'; miss.textContent = ''; return; }
     const c = avComposition(a), bmi = avBmi(a), sum = avFoldSum(a);
-    const pv = avPrevOf(a), pc = pv ? avComposition(pv) : null;
-    const card = (v, label, extra, delta) => `<div class="metric"><strong>${v}</strong><span>${label}</span>${delta || ''}${extra ? `<div class="av-src">${extra}</div>` : ''}</div>`;
+    const card = (v, label, extra) => `<div class="metric"><strong>${v}</strong><span>${label}</span>${extra ? `<div class="av-src">${extra}</div>` : ''}</div>`;
     host.innerHTML =
-      card(a.weight === null ? '—' : avFmt(a.weight) + ' kg', 'Peso', '', avDeltaHtml(avNum(a.weight), pv ? avNum(pv.weight) : null, 'kg', 1, 'Peso')) +
-      card(bmi === null ? '—' : avFmt(bmi), 'IMC', avBmiClass(bmi), avDeltaHtml(bmi, pv ? avBmi(pv) : null, '', 1, 'IMC')) +
-      card(c.bf === null ? '—' : avFmt(c.bf) + '%', '% de gordura', c.src ? 'valor ' + c.src : 'não calculado', avDeltaHtml(c.bf, pc ? pc.bf : null, '%', 1, '% de gordura')) +
-      card(c.fatMass === null ? '—' : avFmt(c.fatMass) + ' kg', 'Massa gorda', '', avDeltaHtml(c.fatMass, pc ? pc.fatMass : null, 'kg', 1, 'Massa gorda')) +
-      card(c.leanMass === null ? '—' : avFmt(c.leanMass) + ' kg', 'Massa magra', '', avDeltaHtml(c.leanMass, pc ? pc.leanMass : null, 'kg', 1, 'Massa magra')) +
-      card(sum === null ? '—' : avFmt(sum, 0) + ' mm', 'Soma das 7 dobras', '', avDeltaHtml(sum, pv ? avFoldSum(pv) : null, 'mm', 0, 'Soma 7 dobras')) +
-      card(c.jp ? avFmt(c.jp.density, 5) : '—', 'Densidade corporal', '', '');
+      card(a.weight === null ? '—' : avFmt(a.weight) + ' kg', 'Peso') +
+      card(bmi === null ? '—' : avFmt(bmi), 'IMC', avBmiClass(bmi)) +
+      card(c.bf === null ? '—' : avFmt(c.bf) + '%', '% de gordura', c.src ? 'valor ' + c.src : 'não calculado') +
+      card(c.fatMass === null ? '—' : avFmt(c.fatMass) + ' kg', 'Massa gorda') +
+      card(c.leanMass === null ? '—' : avFmt(c.leanMass) + ' kg', 'Massa magra') +
+      card(sum === null ? '—' : avFmt(sum, 0) + ' mm', 'Soma das 7 dobras') +
+      card(c.jp ? avFmt(c.jp.density, 5) : '—', 'Densidade corporal');
     const missing = avMissing(a);
     miss.textContent = c.jp
       ? `Calculado por Jackson & Pollock (7 dobras) + Siri, com ${avAgeAt(a)} anos.`
@@ -8352,11 +8694,8 @@ ${corpo}
     selA.innerHTML = opts || '<option value="">—</option>';
     selB.innerHTML = opts || '<option value="">—</option>';
     if (list.length){
-      /* padrao: a anterior (2a mais recente) contra a atual (mais recente) */
-      const atual = list[0].id;
-      const anterior = (list[1] || list[0]).id;
-      selA.value = (avCmpTouched && list.some(a => a.id === kA)) ? kA : anterior;
-      selB.value = (avCmpTouched && list.some(a => a.id === kB)) ? kB : atual;
+      selA.value = (avCmpTouched && list.some(a => a.id === kA)) ? kA : list[list.length - 1].id;
+      selB.value = (avCmpTouched && list.some(a => a.id === kB)) ? kB : list[0].id;
     }
     avPaintCompare();
   }
@@ -8390,47 +8729,29 @@ ${corpo}
     const host = $('#avCmpTable');
     if (!A || !B){ host.innerHTML = '<div class="empty">Selecione duas avaliações.</div>'; drawAvChart(); return; }
     const ra = avMetricRows(A), rb = avMetricRows(B);
-    const rows = [];
+    let html = `<div class="table-wrap"><table class="av-cmp"><thead><tr>
+      <th>Indicador</th><th class="n">${dateFmt(A.date)}</th><th class="n">${dateFmt(B.date)}</th>
+      <th class="n">Diferença</th><th class="n">%</th></tr></thead><tbody>`;
     ra.forEach((row, i) => {
       const label = row[0], va = row[1], un = row[2], dec = row[3], vb = rb[i][1];
       if (va === null && vb === null) return;
       const diff = (va !== null && vb !== null) ? vb - va : null;
       const pct = (diff !== null && va !== 0) ? (diff / va) * 100 : null;
-      const good = (diff !== null && Math.abs(diff) > 0.0001) ? (/massa magra/i.test(label) ? diff > 0 : diff < 0) : null;
-      rows.push({ label, va, vb, un, dec, diff, pct, good, comp: i < 6 });
+      let arrow = '<span class="av-arrow flat">=</span>';
+      if (diff !== null && Math.abs(diff) > 0.0001){
+        const good = /massa magra/i.test(label) ? diff > 0 : diff < 0;
+        arrow = `<span class="av-arrow ${good ? 'up' : 'down'}">${diff > 0 ? '▲' : '▼'}</span>`;
+      }
+      html += `<tr><td>${esc(label)}</td>
+        <td class="n">${va === null ? '—' : avFmt(va, dec) + (un ? ' ' + un : '')}</td>
+        <td class="n">${vb === null ? '—' : avFmt(vb, dec) + (un ? ' ' + un : '')}</td>
+        <td class="n">${diff === null ? '—' : (diff > 0 ? '+' : '') + avFmt(diff, dec) + (un ? ' ' + un : '')} ${arrow}</td>
+        <td class="n">${pct === null ? '—' : (pct > 0 ? '+' : '') + avFmt(pct) + '%'}</td></tr>`;
     });
-    const destaques = rows.filter(r => /^(Peso|% de gordura|Massa magra|Cintura)$/.test(r.label) && r.diff !== null);
-    const chips = destaques.map(r => {
-      const cls = r.good === null ? 'flat' : (r.good ? 'up' : 'down');
-      const arrow = r.diff === null || Math.abs(r.diff) < 0.0001 ? '=' : (r.diff > 0 ? '▲' : '▼');
-      const varTxt = r.diff === null ? '—' : `${arrow} ${r.diff > 0 ? '+' : ''}${avFmt(r.diff, r.dec)}${r.un ? ' ' + r.un : ''}${r.pct === null ? '' : ` · ${r.pct > 0 ? '+' : ''}${avFmt(r.pct)}%`}`;
-      return `<div class="av-cmp-card"><span>${esc(r.label)}</span>
-        <strong>${r.vb === null ? '—' : avFmt(r.vb, r.dec) + (r.un ? ' ' + r.un : '')}</strong>
-        <em class="${cls}">${varTxt}</em></div>`;
-    }).join('');
-    const linha = r => {
-      const arrow = r.diff === null || Math.abs(r.diff) < 0.0001
-        ? '<span class="av-arrow flat">=</span>'
-        : `<span class="av-arrow ${r.good ? 'up' : 'down'}">${r.diff > 0 ? '▲' : '▼'}</span>`;
-      const pct = r.pct === null ? '' : `<div class="av-pct">${r.pct > 0 ? '+' : ''}${avFmt(r.pct)}%</div>`;
-      return `<tr><td>${esc(r.label)}</td>
-        <td class="n">${r.va === null ? '—' : avFmt(r.va, r.dec) + (r.un ? ' ' + r.un : '')}</td>
-        <td class="n">${r.vb === null ? '—' : avFmt(r.vb, r.dec) + (r.un ? ' ' + r.un : '')}</td>
-        <td class="n">${r.diff === null ? '—' : (r.diff > 0 ? '+' : '') + avFmt(r.diff, r.dec) + (r.un ? ' ' + r.un : '')} ${arrow}${pct}</td></tr>`;
-    };
-    const comp = rows.filter(r => r.comp).map(linha).join('');
-    const peri = rows.filter(r => !r.comp).map(linha).join('');
-    const head = `<thead><tr><th>Indicador</th><th class="n">${dateFmt(A.date)}</th>
-      <th class="n">${dateFmt(B.date)}</th><th class="n">Variação</th></tr></thead>`;
-    let html = chips ? `<div class="av-cmp-cards">${chips}</div>` : '';
-    html += `<div class="table-wrap"><table class="av-cmp">${head}<tbody>
-      <tr class="av-sec"><td colspan="4">Composição corporal</td></tr>${comp}
-      ${peri ? '<tr class="av-sec"><td colspan="4">Perimetria</td></tr>' + peri : ''}
-    </tbody></table></div>`;
+    html += '</tbody></table></div>';
     host.innerHTML = html;
     drawAvChart();
   }
-  
   function drawAvChart(){
     const cv = $('#avCmpChart'); if (!cv) return;
     const box = cv.parentElement;
@@ -9324,9 +9645,492 @@ ${corpo}
       if (usado > 3.2 * 1024 * 1024) backupsAntigosLimpar(0);
     } catch (e){}
   }
+  /* ================= CHECKPOINT SEMANAL =================
+     Acompanhamento por aluno x semana ISO. Persistido em state.checkpoints:
+       state.checkpoints[alunoId]['YYYY-Www'] = { status, date, weight, waist, hip,
+         chest, arm, thigh, workouts, adherence, mood, notes, next, updatedAt }
+     Status: feito | nao_feito | sem_treino | sem_contato. Sem registro = pendente. */
+  const CP_STATUS = {
+    feito:{ label:'Feito' },
+    nao_feito:{ label:'Não feito' },
+    sem_treino:{ label:'Sem treino ativo' },
+    sem_contato:{ label:'Sem contato' }
+  };
+  const CP_MEASURES = [['waist','Cintura'],['hip','Quadril'],['chest','Peito'],['arm','Braço'],['thigh','Coxa']];
+  const CP_MOODS = { 1:'😞', 2:'😕', 3:'😐', 4:'🙂', 5:'😄' };
+  let cpWeekKey = '';
+  let cpFilter = 'todos';
+  let cpHistStudentId = null;
+
+  function cpPad2(n){ return (n < 10 ? '0' : '') + n; }
+  function cpDateISO(d){ return d.getFullYear() + '-' + cpPad2(d.getMonth() + 1) + '-' + cpPad2(d.getDate()); }
+  function cpNum(v){
+    if (v === '' || v === null || v === undefined) return null;
+    let s = String(v).trim();
+    if (!s) return null;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    const n = Number(s);
+    return Number.isFinite(n) ? n : null;
+  }
+  function cpFmt(v, dec){
+    const n = cpNum(v);
+    if (n === null) return '—';
+    return new Intl.NumberFormat('pt-BR', {minimumFractionDigits:0, maximumFractionDigits: dec === undefined ? 1 : dec}).format(n);
+  }
+  function cpInput(v){
+    const n = cpNum(v);
+    if (n === null) return '';
+    return String(n).replace('.', ',');
+  }
+  /* semana ISO 8601 (segunda a domingo); ano da quinta-feira da semana */
+  function cpISOOf(d){
+    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+    const day = (t.getDay() + 6) % 7;
+    t.setDate(t.getDate() - day + 3);
+    const y = t.getFullYear();
+    const jan4 = new Date(y, 0, 4, 12);
+    const fday = (jan4.getDay() + 6) % 7;
+    const firstThu = new Date(y, 0, 4 - fday + 3, 12);
+    const week = 1 + Math.round((t - firstThu) / 604800000);
+    return { year:y, week:week };
+  }
+  function cpKeyOfDate(d){ const r = cpISOOf(d); return r.year + '-W' + cpPad2(r.week); }
+  function cpKeyToday(){ return cpKeyOfDate(new Date()); }
+  function cpKeyParse(key){
+    const m = /^(\d{4})-W(\d{1,2})$/.exec(String(key || ''));
+    if (!m) return null;
+    const y = Number(m[1]), w = Number(m[2]);
+    if (w < 1 || w > 53) return null;
+    return { year:y, week:w };
+  }
+  function cpMondayOf(year, week){
+    const jan4 = new Date(year, 0, 4, 12);
+    const fday = (jan4.getDay() + 6) % 7;
+    return new Date(year, 0, 4 - fday + (week - 1) * 7, 12);
+  }
+  function cpKeyAdd(key, delta){
+    const p = cpKeyParse(key) || cpKeyParse(cpKeyToday());
+    const mon = cpMondayOf(p.year, p.week);
+    mon.setDate(mon.getDate() + delta * 7);
+    return cpKeyOfDate(mon);
+  }
+  function cpWeekRange(key){
+    const p = cpKeyParse(key);
+    if (!p) return { start:'', end:'', label:'', isoStart:'', isoEnd:'' };
+    const mon = cpMondayOf(p.year, p.week), sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+    const f = d => `${cpPad2(d.getDate())}/${cpPad2(d.getMonth() + 1)}`;
+    return { start:f(mon), end:f(sun) + '/' + sun.getFullYear(), label:`${f(mon)} a ${f(sun)}/${sun.getFullYear()}`,
+      isoStart:cpDateISO(mon), isoEnd:cpDateISO(sun) };
+  }
+  function cpWeekLabel(key){
+    const p = cpKeyParse(key);
+    return p ? `Semana ${p.week} · ${p.year}` : String(key || '');
+  }
+  function cpWeekHint(key){
+    const now = cpKeyToday();
+    if (key === now) return 'semana atual';
+    return key < now ? 'semana encerrada' : 'semana futura';
+  }
+  function cpAll(){
+    if (!state.checkpoints || typeof state.checkpoints !== 'object' || Array.isArray(state.checkpoints)) state.checkpoints = {};
+    return state.checkpoints;
+  }
+  function cpFor(id){
+    const all = cpAll();
+    const m = all[id];
+    return (m && typeof m === 'object') ? m : {};
+  }
+  function cpReg(id, key){ return cpFor(id)[key] || null; }
+  function cpStatusOf(reg){
+    if (!reg) return 'pendente';
+    const st = reg.status || (reg.noContact ? 'sem_contato' : (reg.noActive ? 'sem_treino' : 'feito'));
+    return CP_STATUS[st] ? st : 'feito';
+  }
+  function cpStatusLabel(st){ return (CP_STATUS[st] && CP_STATUS[st].label) || st; }
+  function cpAlunos(){ return state.students.filter(s => (s.name || '').trim()); }
+
+  function cpRenderWeek(){
+    const key = cpWeekKey, rg = cpWeekRange(key), p = cpKeyParse(key);
+    const wt = $('#cpWeekTitle'); if (wt) wt.textContent = p ? `Semana ${p.week} de ${p.year}` : key;
+    const wr = $('#cpWeekRange'); if (wr) wr.textContent = `Segunda ${rg.start} a domingo ${rg.end} · ${cpWeekHint(key)}`;
+    const wi = $('#cpWeekInput'); if (wi) wi.value = key;
+    const alunos = cpAlunos();
+    let feito = 0, pend = 0, nao = 0, semTreino = 0, semContato = 0, ades = [];
+    alunos.forEach(s => {
+      const reg = cpReg(s.id, key), st = cpStatusOf(reg);
+      if (st === 'feito'){ feito++; const a = cpNum(reg && reg.adherence); if (a !== null) ades.push(a); }
+      else if (st === 'nao_feito') nao++;
+      else if (st === 'sem_treino') semTreino++;
+      else if (st === 'sem_contato') semContato++;
+      else pend++;
+    });
+    const media = ades.length ? Math.round(ades.reduce((a, b) => a + b, 0) / ades.length) : null;
+    const k = $('#cpKpis');
+    if (k) k.innerHTML = [
+      `<div class="cp-kpi"><b>${alunos.length}</b><span>Alunos</span></div>`,
+      `<div class="cp-kpi ok"><b>${feito}</b><span>Feitos</span></div>`,
+      `<div class="cp-kpi wait"><b>${pend}</b><span>Pendentes</span></div>`,
+      `<div class="cp-kpi bad"><b>${nao + semTreino + semContato}</b><span>Não feitos</span></div>`,
+      `<div class="cp-kpi info"><b>${media === null ? '—' : media + '%'}</b><span>Adesão média</span></div>`
+    ].join('');
+  }
+
+  function cpRenderList(){
+    const box = $('#cpList'); if (!box) return;
+    const alunos = cpAlunos(), key = cpWeekKey;
+    const counts = { todos:alunos.length, feito:0, pendente:0, nao_feito:0, sem_treino:0, sem_contato:0 };
+    alunos.forEach(s => { counts[cpStatusOf(cpReg(s.id, key))]++; });
+    const fl = $('#cpFilters');
+    if (fl) fl.innerHTML = [['todos','Todos'],['pendente','Pendentes'],['feito','Feitos'],['nao_feito','Não feitos'],['sem_treino','Sem treino'],['sem_contato','Sem contato']]
+      .map(([id, label]) => `<button type="button" class="cp-filter${cpFilter === id ? ' on' : ''}" data-cp-filter="${id}" aria-pressed="${cpFilter === id}">${label} <span style="opacity:.7">${counts[id] || 0}</span></button>`).join('');
+    const hint = $('#cpListHint');
+    if (hint) hint.textContent = alunos.length
+      ? `${counts.feito} de ${alunos.length} alunos com checkpoint nesta semana.` +
+        ((counts.sem_treino || counts.sem_contato) ? ` Sem treino ativo: ${counts.sem_treino} · Sem contato: ${counts.sem_contato}.` : '')
+      : 'Cadastre um aluno para acompanhar os checkpoints.';
+    if (!alunos.length){
+      box.innerHTML = '<div class="cp-empty">Nenhum aluno cadastrado ainda.<br>Cadastre um aluno na aba <b>Alunos</b> para começar o acompanhamento semanal.</div>';
+      return;
+    }
+    const rank = { pendente:0, nao_feito:1, sem_contato:2, sem_treino:3, feito:4 };
+    const list = alunos.slice().sort((a, b) => {
+      const ra = rank[cpStatusOf(cpReg(a.id, key))], rb = rank[cpStatusOf(cpReg(b.id, key))];
+      return ra - rb || String(a.name).localeCompare(String(b.name), 'pt-BR');
+    }).filter(s => cpFilter === 'todos' || cpStatusOf(cpReg(s.id, key)) === cpFilter);
+    if (!list.length){ box.innerHTML = '<div class="cp-empty">Nenhum aluno com esse status nesta semana.</div>'; return; }
+    box.innerHTML = list.map(s => {
+      const reg = cpReg(s.id, key), st = cpStatusOf(reg);
+      const initials = String(s.name || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+      const total = Object.keys(cpFor(s.id)).filter(k => cpKeyParse(k)).length;
+      const meta = reg
+        ? ((reg.date ? 'Check-in ' + dateFmt(reg.date) + ' · ' : '') + total + (total === 1 ? ' semana registrada' : ' semanas registradas'))
+        : 'Sem registro nesta semana';
+      let stats = '';
+      if (reg){
+        const cells = [];
+        if (cpNum(reg.weight) !== null) cells.push(`<div class="cp-stat"><b>${cpFmt(reg.weight)} kg</b><span>Peso</span></div>`);
+        if (reg.workouts !== undefined && reg.workouts !== null && reg.workouts !== '') cells.push(`<div class="cp-stat"><b>${esc(String(reg.workouts))}</b><span>Treinos</span></div>`);
+        if (cpNum(reg.adherence) !== null) cells.push(`<div class="cp-stat"><b>${cpFmt(reg.adherence, 0)}%</b><span>Adesão</span></div>`);
+        if (num(reg.mood)) cells.push(`<div class="cp-stat"><b>${CP_MOODS[num(reg.mood)] || num(reg.mood)}</b><span>Nota</span></div>`);
+        stats = cells.join('');
+      }
+      return `<div class="cp-row st-${st}">
+        <div class="cp-who">
+          <span class="cp-av" aria-hidden="true">${esc(initials)}</span>
+          <div class="cp-who-tx">
+            <b>${esc(s.name)}</b>
+            <span class="cp-who-meta"><span class="cp-pill ${st}">${esc(cpStatusLabel(st))}</span><span>${esc(meta)}</span></span>
+          </div>
+        </div>
+        <div class="cp-stats">${stats}</div>
+        <div class="cp-acts">
+          <button type="button" class="btn secondary cp-act-go" data-cp-edit="${esc(s.id)}">${reg ? 'Editar' : 'Registrar'}</button>
+          <button type="button" class="btn ghost" data-cp-hist="${esc(s.id)}" title="Ver histórico do aluno">Histórico</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function cpRenderHist(){
+    const sel = $('#cpHistStudent');
+    const alunos = cpAlunos();
+    if ((!cpHistStudentId || !alunos.some(s => s.id === cpHistStudentId)) && alunos.length)
+      cpHistStudentId = alunos.some(s => s.id === state.activeStudentId) ? state.activeStudentId : alunos[0].id;
+    if (sel){
+      const cur = cpHistStudentId || '';
+      sel.innerHTML = alunos.length
+        ? alunos.map(s => `<option value="${esc(s.id)}"${s.id === cur ? ' selected' : ''}>${esc(s.name)}</option>`).join('')
+        : '<option value="">Nenhum aluno</option>';
+    }
+    const sum = $('#cpHistSum'), tl = $('#cpHistTl'), pdfBtn = $('#cpHistPdf');
+    if (!alunos.length || !cpHistStudentId){
+      if (sum) sum.innerHTML = '';
+      if (tl) tl.innerHTML = '<div class="cp-empty">Cadastre um aluno para ver o histórico de checkpoints.</div>';
+      if (pdfBtn) pdfBtn.disabled = true;
+      return;
+    }
+    if (pdfBtn) pdfBtn.disabled = false;
+    const s = alunos.find(x => x.id === cpHistStudentId) || alunos[0];
+    const map = cpFor(s.id);
+    const keys = Object.keys(map).filter(k => cpKeyParse(k)).sort();
+    const nowKey = cpKeyToday();
+    const endKey = (keys.length && keys[keys.length - 1] > nowKey) ? keys[keys.length - 1] : nowKey;
+    const startKey = keys.length ? keys[0] : nowKey;
+    const adhArr = keys.map(k => cpNum(map[k].adherence)).filter(v => v !== null);
+    const moodArr = keys.map(k => num(map[k].mood)).filter(v => v > 0);
+    const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+    let lastUp = '';
+    keys.forEach(k => { const v = String(map[k].updatedAt || map[k].date || ''); if (v > lastUp) lastUp = v; });
+    const adhMedia = avg(adhArr), moodMedia = avg(moodArr);
+    if (sum) sum.innerHTML = [
+      `<div class="cp-hs"><b>${keys.length}</b><span>Semanas com checkpoint</span></div>`,
+      `<div class="cp-hs"><b>${lastUp ? dateFmt(lastUp.slice(0, 10)) : '—'}</b><span>Última atualização</span></div>`,
+      `<div class="cp-hs"><b>${adhMedia === null ? '—' : adhMedia + '%'}</b><span>Adesão média</span></div>`,
+      `<div class="cp-hs"><b>${moodMedia === null ? '—' : moodMedia + '/5'}</b><span>Nota média</span></div>`
+    ].join('');
+    const rows = [];
+    let k = endKey, guard = 0;
+    while (guard < 40){
+      rows.push({ key:k, reg:map[k] || null });
+      if (k <= startKey) break;
+      k = cpKeyAdd(k, -1); guard++;
+    }
+    tl.innerHTML = rows.map(({ key, reg }) => {
+      const st = cpStatusOf(reg), rg = cpWeekRange(key), isNow = key === nowKey;
+      let body = '';
+      if (reg){
+        const bits = [];
+        if (reg.date) bits.push(`<span>Check-in <b>${dateFmt(reg.date)}</b></span>`);
+        if (cpNum(reg.weight) !== null) bits.push(`<span>Peso <b>${cpFmt(reg.weight)} kg</b></span>`);
+        CP_MEASURES.forEach(([f, label]) => { if (cpNum(reg[f]) !== null) bits.push(`<span>${label} <b>${cpFmt(reg[f])} cm</b></span>`); });
+        if (reg.workouts !== undefined && reg.workouts !== null && reg.workouts !== '') bits.push(`<span>Treinos <b>${esc(String(reg.workouts))}</b></span>`);
+        if (cpNum(reg.adherence) !== null) bits.push(`<span>Adesão <b>${cpFmt(reg.adherence, 0)}%</b></span>`);
+        if (num(reg.mood)) bits.push(`<span>Nota <b>${CP_MOODS[num(reg.mood)] || num(reg.mood)} ${num(reg.mood)}/5</b></span>`);
+        if (reg.notes) bits.push(`<div class="cp-tl-note"><b>Obs.:</b> ${esc(reg.notes)}</div>`);
+        if (reg.next) bits.push(`<div class="cp-tl-note"><b>Próximo passo:</b> ${esc(reg.next)}</div>`);
+        body = bits.join('');
+      } else {
+        body = '<span>Sem registro nesta semana.</span>';
+      }
+      return `<div class="cp-tl-row${reg ? '' : ' pendente'}">
+        <div class="cp-tl-week"><b>${isNow ? 'Semana atual' : esc(cpWeekLabel(key))}</b><span>${esc(rg.start)} – ${esc(rg.end)}</span></div>
+        <div class="cp-tl-body">${body}</div>
+        <div class="cp-tl-side"><span class="cp-pill ${st}">${esc(cpStatusLabel(st))}</span>
+          <button type="button" class="btn ghost" data-cp-edit="${esc(s.id)}" data-cp-key="${esc(key)}">${reg ? 'Editar' : 'Registrar'}</button></div>
+      </div>`;
+    }).join('');
+  }
+
+  function cpRender(){
+    if (!$('#checkpoint')) return;
+    if (!cpKeyParse(cpWeekKey)) cpWeekKey = cpKeyToday();
+    cpRenderWeek();
+    cpRenderList();
+    cpRenderHist();
+    cpWire();
+  }
+
+  function cpCloseModal(){ const m = $('#cpModal'); if (m) m.classList.remove('open'); }
+
+  function cpSetMood(v){
+    const val = num(v);
+    const hid = $('#cpMoodValue'); if (hid) hid.value = (val >= 1 && val <= 5) ? String(val) : '';
+    $$('#cpMood [data-mood]').forEach(b => {
+      const on = num(b.dataset.mood) === val;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function cpOpen(studentId, key){
+    const s = state.students.find(x => x.id === studentId);
+    if (!s) return notify('Aluno não encontrado.', true);
+    if (!cpKeyParse(key)) key = cpWeekKey;
+    const reg = cpReg(studentId, key) || {};
+    const rg = cpWeekRange(key);
+    const todayISO = today();
+    $('#cpStudentId').value = studentId;
+    $('#cpWeekKey').value = key;
+    $('#cpModalTitle').textContent = 'Checkpoint · ' + s.name;
+    $('#cpModalSub').textContent = cpWeekLabel(key) + ' · ' + rg.label;
+    $('#cpDate').value = reg.date || (todayISO < rg.isoStart ? rg.isoStart : (todayISO > rg.isoEnd ? rg.isoEnd : todayISO));
+    $('#cpStatus').value = reg.status || (reg.noContact ? 'sem_contato' : (reg.noActive ? 'sem_treino' : 'feito'));
+    $('#cpWeight').value = cpInput(reg.weight);
+    CP_MEASURES.forEach(([f]) => { const el = $('#cp' + f.charAt(0).toUpperCase() + f.slice(1)); if (el) el.value = cpInput(reg[f]); });
+    $('#cpWorkouts').value = (reg.workouts === 0 || reg.workouts) ? String(reg.workouts) : '';
+    $('#cpAdherence').value = cpInput(reg.adherence);
+    cpSetMood(reg.mood || '');
+    $('#cpNotes').value = reg.notes || '';
+    $('#cpNextWeek').value = reg.next || '';
+    const plan = plansOf(studentId);
+    const dias = plan && plan.days ? plan.days.length : 0;
+    const ah = $('#cpAdhHint');
+    if (ah) ah.textContent = dias
+      ? `Ficha atual: ${dias} treino(s) por semana. Se deixar a adesão em branco, ela é calculada pelo nº de treinos feitos.`
+      : 'Preencha o nº de treinos feitos na semana e/ou a adesão em %.';
+    const clr = $('#cpClear'); if (clr) clr.disabled = !cpReg(studentId, key);
+    $('#cpModal').classList.add('open');
+    setTimeout(() => { const w = $('#cpWeight'); if (w) { try { w.focus(); } catch (e){} } }, 30);
+  }
+
+  function cpSaveForm(){
+    const id = $('#cpStudentId').value, key = $('#cpWeekKey').value;
+    const s = state.students.find(x => x.id === id);
+    if (!s || !cpKeyParse(key)) return;
+    const all = cpAll();
+    const map = all[id] = (all[id] && typeof all[id] === 'object') ? all[id] : {};
+    const reg = { status: CP_STATUS[$('#cpStatus').value] ? $('#cpStatus').value : 'feito' };
+    const date = $('#cpDate').value || '';
+    if (date) reg.date = date;
+    const weight = cpNum($('#cpWeight').value); if (weight !== null) reg.weight = weight;
+    CP_MEASURES.forEach(([f]) => { const el = $('#cp' + f.charAt(0).toUpperCase() + f.slice(1)); const v = cpNum(el ? el.value : ''); if (v !== null) reg[f] = v; });
+    const wRaw = String($('#cpWorkouts').value || '').trim();
+    const workouts = wRaw === '' ? null : Math.max(0, Math.min(99, Math.round(Number(wRaw))));
+    if (workouts !== null && Number.isFinite(workouts)) reg.workouts = workouts;
+    let adh = cpNum($('#cpAdherence').value);
+    if (adh === null && workouts !== null){
+      const plan = plansOf(id);
+      const dias = plan && plan.days ? plan.days.length : 0;
+      if (dias > 0) adh = Math.round(Math.min(100, workouts / dias * 100));
+    }
+    if (adh !== null) reg.adherence = Math.max(0, Math.min(100, Math.round(adh)));
+    const mood = num($('#cpMoodValue').value);
+    if (mood >= 1 && mood <= 5) reg.mood = mood;
+    const notes = String($('#cpNotes').value || '').trim(); if (notes) reg.notes = notes;
+    const next = String($('#cpNextWeek').value || '').trim(); if (next) reg.next = next;
+    reg.updatedAt = new Date().toISOString();
+    map[key] = reg;
+    cpCloseModal();
+    save();
+    notify(`Checkpoint de ${s.name} salvo · ${cpWeekLabel(key)}.`);
+  }
+
+  function cpClearForm(){
+    const id = $('#cpStudentId').value, key = $('#cpWeekKey').value;
+    const s = state.students.find(x => x.id === id);
+    if (!s || !cpKeyParse(key)) return;
+    if (!cpReg(id, key)) { cpCloseModal(); return; }
+    if (!confirm(`Limpar o checkpoint de ${s.name} em ${cpWeekLabel(key)}?`)) return;
+    const all = cpAll(), map = all[id];
+    if (map){ delete map[key]; if (!Object.keys(map).length) delete all[id]; }
+    cpCloseModal();
+    save();
+    notify(`Checkpoint de ${s.name} removido.`);
+  }
+
+  function cpPdf(studentId){
+    const s = state.students.find(x => x.id === studentId);
+    if (!s) return notify('Selecione um aluno.', true);
+    const map = cpFor(s.id);
+    const keys = Object.keys(map).filter(k => cpKeyParse(k)).sort();
+    if (!keys.length) return notify(`${s.name} ainda não tem checkpoint registrado.`, true);
+    const rows = keys.slice().reverse();
+    const avg = arr => arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+    const adh = avg(keys.map(k => cpNum(map[k].adherence)).filter(v => v !== null));
+    const mood = avg(keys.map(k => num(map[k].mood)).filter(v => v > 0));
+    const last = keys[keys.length - 1];
+    const lin = (k, v) => `<div><span>${esc(k)}</span><b>${v}</b></div>`;
+    const tabela = rows.map(k => {
+      const r = map[k], rg = cpWeekRange(k);
+      return `<tr><td>${esc(cpWeekLabel(k))} (${esc(rg.start)}–${esc(rg.end)})</td>
+        <td>${esc(cpStatusLabel(cpStatusOf(r)))}</td>
+        <td class="n">${r.date ? dateFmt(r.date) : '—'}</td>
+        <td class="n">${cpNum(r.weight) === null ? '—' : cpFmt(r.weight) + ' kg'}</td>
+        <td class="n">${cpNum(r.adherence) === null ? '—' : cpFmt(r.adherence, 0) + '%'}</td>
+        <td class="n">${num(r.mood) ? num(r.mood) + '/5' : '—'}</td></tr>`;
+    }).join('');
+    const detalhes = rows.filter(k => map[k].notes || map[k].next || CP_MEASURES.some(([f]) => cpNum(map[k][f]) !== null)).map(k => {
+      const r = map[k], rg = cpWeekRange(k);
+      const med = CP_MEASURES.filter(([f]) => cpNum(r[f]) !== null).map(([f, label]) => `${label}: ${cpFmt(r[f])} cm`).join(' · ');
+      return `<div class="day"><h3>${esc(cpWeekLabel(k))} — ${esc(rg.label)}</h3>
+        ${med ? `<p style="margin:0 0 4px"><b>Medidas:</b> ${esc(med)}</p>` : ''}
+        ${r.notes ? `<p style="margin:0 0 4px"><b>Observações:</b> ${esc(r.notes)}</p>` : ''}
+        ${r.next ? `<p style="margin:0"><b>Próximo passo:</b> ${esc(r.next)}</p>` : ''}</div>`;
+    }).join('');
+    const corpo = `
+      <div class="meta">
+        ${lin('Aluno', esc(s.name))}
+        ${lin('Objetivo', esc(s.goal || '—'))}
+        ${lin('Semanas com checkpoint', String(keys.length))}
+        ${lin('Última atualização', last ? (map[last].date ? dateFmt(map[last].date) : dateFmt(cpWeekRange(last).isoEnd)) : '—')}
+        ${lin('Adesão média', adh === null ? '—' : adh + '%')}
+        ${lin('Nota média', mood === null ? '—' : mood + '/5')}
+      </div>
+      <h2>Checkpoints por semana</h2>
+      <table><thead><tr><th>Semana</th><th>Status</th><th class="n">Check-in</th><th class="n">Peso</th><th class="n">Adesão</th><th class="n">Nota</th></tr></thead>
+      <tbody>${tabela}</tbody></table>
+      ${detalhes ? `<h2>Observações e próximos passos</h2>${detalhes}` : ''}
+      <p style="font-size:10.5px;color:#777;margin-top:12px">Relatório de checkpoint semanal gerado pelo GH Performance.</p>`;
+    const titulo = `Checkpoint semanal — ${s.name}`;
+    return pdfCompartilharWhatsApp(titulo, corpo, pdfTelDoAluno(s.id));
+  }
+
+  function cpWire(){
+    const prev = $('#cpPrevWeek');
+    if (prev && !prev.dataset.wired){ prev.dataset.wired = '1';
+      prev.addEventListener('click', () => { cpWeekKey = cpKeyAdd(cpWeekKey, -1); cpRenderWeek(); cpRenderList(); });
+    }
+    const next = $('#cpNextWeek');
+    if (next && !next.dataset.wired){ next.dataset.wired = '1';
+      next.addEventListener('click', () => { cpWeekKey = cpKeyAdd(cpWeekKey, 1); cpRenderWeek(); cpRenderList(); });
+    }
+    const tdy = $('#cpToday');
+    if (tdy && !tdy.dataset.wired){ tdy.dataset.wired = '1';
+      tdy.addEventListener('click', () => { cpWeekKey = cpKeyToday(); cpRenderWeek(); cpRenderList(); });
+    }
+    const wi = $('#cpWeekInput');
+    if (wi && !wi.dataset.wired){ wi.dataset.wired = '1';
+      wi.addEventListener('change', () => { const v = String(wi.value || ''); if (cpKeyParse(v)){ cpWeekKey = v; cpRenderWeek(); cpRenderList(); } else { wi.value = cpWeekKey; } });
+    }
+    const fl = $('#cpFilters');
+    if (fl && !fl.dataset.wired){ fl.dataset.wired = '1';
+      fl.addEventListener('click', e => {
+        const b = e.target.closest('[data-cp-filter]'); if (!b) return;
+        cpFilter = b.dataset.cpFilter || 'todos';
+        cpRenderList();
+      });
+    }
+    const list = $('#cpList');
+    if (list && !list.dataset.wired){ list.dataset.wired = '1';
+      list.addEventListener('click', e => {
+        const ed = e.target.closest('[data-cp-edit]');
+        if (ed){ cpOpen(ed.dataset.cpEdit, ed.dataset.cpKey || cpWeekKey); return; }
+        const hs = e.target.closest('[data-cp-hist]');
+        if (hs){
+          cpHistStudentId = hs.dataset.cpHist;
+          cpRenderHist();
+          const c = $('#cpHistCard');
+          if (c && c.scrollIntoView) { try { c.scrollIntoView({behavior:'smooth', block:'start'}); } catch (err){} }
+        }
+      });
+    }
+    const sel = $('#cpHistStudent');
+    if (sel && !sel.dataset.wired){ sel.dataset.wired = '1';
+      sel.addEventListener('change', () => { cpHistStudentId = sel.value || null; cpRenderHist(); });
+    }
+    const tl = $('#cpHistTl');
+    if (tl && !tl.dataset.wired){ tl.dataset.wired = '1';
+      tl.addEventListener('click', e => {
+        const ed = e.target.closest('[data-cp-edit]'); if (!ed) return;
+        cpOpen(ed.dataset.cpEdit, ed.dataset.cpKey || cpWeekKey);
+      });
+    }
+    const pdf = $('#cpHistPdf');
+    if (pdf && !pdf.dataset.wired){ pdf.dataset.wired = '1';
+      pdf.addEventListener('click', () => cpPdf(cpHistStudentId));
+    }
+    const mood = $('#cpMood');
+    if (mood && !mood.dataset.wired){ mood.dataset.wired = '1';
+      mood.addEventListener('click', e => {
+        const b = e.target.closest('[data-mood]'); if (!b) return;
+        const cur = num($('#cpMoodValue').value);
+        cpSetMood(cur === num(b.dataset.mood) ? '' : b.dataset.mood);
+      });
+    }
+    const form = $('#cpForm');
+    if (form && !form.dataset.wired){ form.dataset.wired = '1';
+      form.addEventListener('submit', e => { e.preventDefault(); cpSaveForm(); });
+    }
+    const clr = $('#cpClear');
+    if (clr && !clr.dataset.wired){ clr.dataset.wired = '1'; clr.addEventListener('click', cpClearForm); }
+    const cancel = $('#cpCancel');
+    if (cancel && !cancel.dataset.wired){ cancel.dataset.wired = '1'; cancel.addEventListener('click', cpCloseModal); }
+    const close = $('#cpClose');
+    if (close && !close.dataset.wired){ close.dataset.wired = '1'; close.addEventListener('click', cpCloseModal); }
+    const modal = $('#cpModal');
+    if (modal && !modal.dataset.wired){ modal.dataset.wired = '1';
+      modal.addEventListener('click', e => { if (e.target === modal) cpCloseModal(); });
+    }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const m = $('#cpModal');
+    if (m && m.classList.contains('open')) cpCloseModal();
+  });
+
   function renderAll(){ renderPicker(); alWire(); alunoPickWire(); alRender(); renderAlunoFab(); geralRender(); renderDashboard(); renderDashAlerts(); renderPlans(); pzRender(); renderHistory(); renderData(); renderSessionDays(); updateSessionHint(); renderAval(); renderGrupo();
     if ($('#montar') && $('#montar').classList.contains('active')) mtRender();
-    finRender(); ckRender(); ckWire(); tabsWrapWire(); }
+    finRender(); ckRender(); ckWire(); cpRender(); tabsWrapWire(); }
   $('#sessionDate').value = today();
   clearSession();
   // Modo aluno: renderiza a visao do aluno e nunca abre o app do treinador.
